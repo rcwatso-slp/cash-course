@@ -29,53 +29,34 @@ function useSrtRuns() {
   };
 }
 
-/** Shown at the top of every page while spaced-retrieval questions are running. */
-export function SrtBanner({ onPage }: { onPage: boolean }) {
-  const { runs } = useSrtRuns();
-  const running = inOrder(runs);
-  const now = useNow(running.length > 0, 1000);
-  if (onPage || running.length === 0) return null;
-  const due = running.filter((r) => isDue(r, now)).length;
-  return due > 0 ? (
-    <a className="srt-banner due" href="#/spaced-retrieval">
-      ⏱️ Time to ask {due === 1 ? 'a spaced-retrieval question' : `${due} spaced-retrieval questions`} → Go
-    </a>
-  ) : (
-    <a className="srt-banner" href="#/spaced-retrieval">
-      ⏱️ Spaced retrieval: next question in {clock(((running[0].dueAt ?? now) - now) / 1000)}
-    </a>
-  );
-}
+/** Taps this soon after a question appears are ignored: they were meant for whatever was there before. */
+const TAP_GUARD_MS = 600;
 
-export default function SpacedRetrieval() {
+/** Which question to ask now, and what happens when it is marked. Used on the page and over other activities. */
+function useAsker(visible: boolean) {
   const { settings, activeId } = useSettings();
   const targets = settings.srtTargets;
-  const { runs, put, clear } = useSrtRuns();
+  const session = useSrtRuns();
   const [missedId, setMissedId] = useState<string | null>(null);
-  const [finished, setFinished] = useState<{ run: SrtRun; question: string }[] | null>(null);
-  const running = inOrder(runs);
+  const running = inOrder(session.runs);
   const now = useNow(running.length > 0, 500);
-  const targetOf = (r?: SrtRun) => targets.find((t) => t.id === r?.targetId);
 
   const missed = targets.find((t) => t.id === missedId);
   const due = running.filter((r) => isDue(r, now));
   const asking = missed ? undefined : due[0];
-  const target = targetOf(asking);
+  const target = targets.find((t) => t.id === asking?.targetId);
 
-  const askKey = asking ? `${asking.targetId}-${asking.probes.length}` : '';
+  const askKey = asking && visible ? `${asking.targetId}-${asking.probes.length}` : '';
   const [askedAt, setAskedAt] = useState(Date.now());
   useEffect(() => {
     if (askKey) setAskedAt(Date.now());
   }, [askKey]);
 
-  // Switching patients on this page must not carry over the last patient's screen.
-  useEffect(() => {
-    setMissedId(null);
-    setFinished(null);
-  }, [activeId]);
+  // Switching patients, or going to or from the Spaced Retrieval page, must not carry over a missed answer.
+  useEffect(() => setMissedId(null), [activeId, visible]);
 
   function mark(correct: boolean) {
-    if (!asking || !target) return;
+    if (!asking || !target || Date.now() - askedAt < TAP_GUARD_MS) return;
     const next = recordProbe(asking, correct);
     const { interval } = next.probes[next.probes.length - 1];
     logChoice({
@@ -88,14 +69,112 @@ export default function SpacedRetrieval() {
       correct,
       seconds: Math.round((Date.now() - askedAt) / 1000),
     });
-    put(next);
+    session.put(next);
     setMissedId(correct ? null : target.id);
   }
 
+  return { ...session, running, now, due, asking, target, missed, mark, clearMissed: () => setMissedId(null) };
+}
+
+/** The question, with the clinician's two marks. */
+function AskCard({ target, more, onMark }: { target: SrtTarget; more: number; onMark: (correct: boolean) => void }) {
+  return (
+    <>
+      {more > 0 && <p className="muted small">{more} more ready after this one</p>}
+      <div className="q-prompt">
+        <p className="q-text srt-question">{target.question}</p>
+        <ReadAloud text={target.question} />
+      </div>
+      <div className="scored">
+        <p className="scored-label">Clinician: answer is “{target.answer}”</p>
+        <div className="yesno">
+          <button className="big-choice good-choice" onClick={() => onMark(true)}>
+            ✓ Recalled
+          </button>
+          <button className="big-choice" onClick={() => onMark(false)}>
+            ✗ Missed or needed help
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** After a miss: give the answer and have them say it. */
+function MissedCard({ target, onDone }: { target: SrtTarget; onDone: () => void }) {
+  return (
+    <>
+      <p className="q-text">{target.question}</p>
+      <p className="srt-answer">{target.answer}</p>
+      <p>Say it with me: “{target.answer}.” Then say it once more on your own.</p>
+      <ReadAloud text={`${target.question} ${target.answer}. Say it with me: ${target.answer}.`} />
+      <button className="primary" onClick={onDone}>
+        They said it. Keep going →
+      </button>
+    </>
+  );
+}
+
+/**
+ * While spaced-retrieval questions are running, every other page shows the time left in a strip at the top,
+ * and asks the question right there, over the bottom of the activity. Nothing changes page, so the patient keeps their place.
+ */
+export function SrtOverlay({ onPage }: { onPage: boolean }) {
+  const [later, setLater] = useState(false);
+  const { running, now, due, target, missed, mark, clearMissed } = useAsker(!onPage && !later);
+  const nothingDue = due.length === 0;
+  useEffect(() => {
+    if (nothingDue) setLater(false); // "Later" lasts until these have been asked
+  }, [nothingDue]);
+
+  if (onPage || (running.length === 0 && !missed)) return null;
+  const open = !later && (!!missed || !!target);
+  return (
+    <>
+      <div className={`srt-banner ${due.length ? 'due' : ''}`}>
+        {due.length === 0 ? (
+          <>⏱️ Spaced retrieval: next question {running[0]?.dueAt ? `in ${clock((running[0].dueAt - now) / 1000)}` : 'soon'}</>
+        ) : (
+          <>
+            ⏱️ {due.length === 1 ? '1 spaced-retrieval question' : `${due.length} spaced-retrieval questions`} ready
+            {later && (
+              <button className="button" onClick={() => setLater(false)}>
+                Ask now
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {open && (
+        <section className="srt-sheet" aria-label="Spaced retrieval question" aria-live="polite">
+          <div className="srt-sheet-inner">
+            {missed ? (
+              <MissedCard target={missed} onDone={clearMissed} />
+            ) : (
+              <>
+                <AskCard target={target!} more={due.length - 1} onMark={mark} />
+                <button className="link-btn" onClick={() => setLater(true)}>
+                  Ask later
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function SpacedRetrieval() {
+  const { settings, activeId } = useSettings();
+  const { runs, put, clear, running, now, due, asking, target, missed, mark, clearMissed } = useAsker(true);
+  const [finished, setFinished] = useState<{ run: SrtRun; question: string }[] | null>(null);
+  useEffect(() => setFinished(null), [activeId]);
+
   function finish() {
-    setFinished(runs.map((run) => ({ run, question: targetOf(run)!.question })));
+    setFinished(runs.map((run) => ({ run, question: settings.srtTargets.find((t) => t.id === run.targetId)!.question })));
     clear();
-    setMissedId(null);
+    clearMissed();
   }
 
   if (finished) {
@@ -116,32 +195,11 @@ export default function SpacedRetrieval() {
     >
       {missed ? (
         <div className="question srt-card">
-          <p className="q-text">{missed.question}</p>
-          <p className="srt-answer">{missed.answer}</p>
-          <p>Say it with me: “{missed.answer}.” Then say it once more on your own.</p>
-          <ReadAloud text={`${missed.question} ${missed.answer}. Say it with me: ${missed.answer}.`} />
-          <button className="primary" onClick={() => setMissedId(null)}>
-            They said it. Keep going →
-          </button>
+          <MissedCard target={missed} onDone={clearMissed} />
         </div>
       ) : asking && target ? (
         <div className="question srt-card">
-          {due.length > 1 && <p className="muted small">{due.length - 1} more ready after this one</p>}
-          <div className="q-prompt">
-            <p className="q-text srt-question">{target.question}</p>
-            <ReadAloud text={target.question} />
-          </div>
-          <div className="scored">
-            <p className="scored-label">Clinician: answer is “{target.answer}”</p>
-            <div className="yesno">
-              <button className="big-choice good-choice" onClick={() => mark(true)}>
-                ✓ Recalled
-              </button>
-              <button className="big-choice" onClick={() => mark(false)}>
-                ✗ Missed or needed help
-              </button>
-            </div>
-          </div>
+          <AskCard target={target} more={due.length - 1} onMark={mark} />
         </div>
       ) : running.length > 0 ? (
         <div className="question srt-card">
@@ -149,7 +207,7 @@ export default function SpacedRetrieval() {
           <p className="big-timer" aria-live="off">
             {clock(((running[0].dueAt ?? now) - now) / 1000)}
           </p>
-          <p>Talk about something else or do another task. You can leave this page. A reminder shows at the top when it’s time.</p>
+          <p>Talk about something else or do another task. You can leave this page. The question will come up in whatever activity you’re doing.</p>
         </div>
       ) : (
         runs.length > 0 && (

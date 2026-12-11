@@ -22,7 +22,7 @@ import { areaById, HUB_NAME, taskById } from './hub/areas';
 import { AreaPage, HubHome } from './hub/HubHome';
 import { HUB_PAGES } from './hub/routes';
 import type { AreaId } from './hub/types';
-import { SrtBanner } from './modules/memory/SpacedRetrieval';
+import { SrtOverlay } from './modules/memory/SpacedRetrieval';
 
 // Hash routes (#/mcdoogles) work on GitHub Pages without server configuration.
 function useRoute(): string {
@@ -121,7 +121,7 @@ function Shell() {
           </nav>
         )}
       </header>
-      <SrtBanner onPage={route === 'spaced-retrieval'} />
+      <SrtOverlay onPage={route === 'spaced-retrieval'} />
       <main className="app-main">
         {!page && <VisitBar onOrientation={() => setPanelOpen('orientation')} />}
         {page ?? home}

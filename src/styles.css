@@ -3515,6 +3515,50 @@ html[data-contrast='high'] .board-section h3 {
   color: var(--text-muted);
 }
 
+/* The question, asked over the bottom of the current activity. Below dialogs (50) and the clinician panel (60). */
+.srt-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 45;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 3px solid #c9a227;
+  background: var(--surface);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 22%);
+}
+
+.srt-sheet-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.srt-sheet .q-prompt {
+  margin-bottom: 0.5rem;
+}
+
+.srt-sheet p {
+  margin: 0.25rem 0;
+}
+
+.srt-sheet .srt-question {
+  font-size: 1.35rem;
+}
+
+.srt-sheet .scored {
+  margin-top: 0.5rem;
+  padding-top: 0.4rem;
+}
+
+.srt-sheet .yesno {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Room to scroll the activity clear of the question. */
+.app:has(.srt-sheet) {
+  padding-bottom: 19rem;
+}
+
 .srt-list {
   margin-top: 1rem;
   text-align: left;
@@ -3595,8 +3639,17 @@ html[data-contrast='high'] .board-section h3 {
 }
 
 .srt-banner {
-  display: block;
-  padding: 0.5rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  font-variant-numeric: tabular-nums;
   background: var(--info-soft);
   color: var(--info);
   font-weight: 600;
@@ -4437,6 +4490,7 @@ html[data-contrast='high'] .board-section h3 {
 
 @media print {
   .srt-banner,
+  .srt-sheet,
   .drill-title,
   .task-intro {
     display: none !important;
