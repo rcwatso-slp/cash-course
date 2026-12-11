@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ReadAloud } from '../../components/ReadAloud';
 import { TaskPage } from '../../hub/Drill';
+import type { SrtTarget } from '../../hub/types';
 import { logChoice } from '../../lib/log';
 import { useSettings } from '../../lib/settings';
-import { getRun, recordProbe, saveRun, SRT_INTERVALS, startRun, type SrtRun } from '../../lib/srt';
+import { getRuns, inOrder, isDue, newTarget, recordProbe, saveRuns, SRT_EXAMPLES, SRT_INTERVALS, startRun, withRun, type SrtRun } from '../../lib/srt';
 import { clock, spokenDuration, useNow } from '../../lib/timers';
 
-/** Keeps the saved run in sync across the page and the banner. */
-export function useSrtRun(): [SrtRun | null, (r: SrtRun | null) => void] {
-  const [run, setRun] = useState(getRun);
+/** The current patient's questions in this session, kept in sync across the page and the banner. */
+function useSrtRuns() {
+  const { settings, activeId } = useSettings();
+  const [all, setAll] = useState(getRuns);
   useEffect(() => {
-    const sync = () => setRun(getRun());
+    const sync = () => setAll(getRuns());
     window.addEventListener('srt-change', sync);
     window.addEventListener('storage', sync);
     return () => {
@@ -18,92 +20,64 @@ export function useSrtRun(): [SrtRun | null, (r: SrtRun | null) => void] {
       window.removeEventListener('storage', sync);
     };
   }, []);
-  return [run, (r) => saveRun(r)];
+  // A question that was removed (here or in settings) drops out of the session.
+  const runs = all.filter((r) => r.profileId === activeId && settings.srtTargets.some((t) => t.id === r.targetId));
+  return {
+    runs,
+    put: (...changed: SrtRun[]) => saveRuns(changed.reduce(withRun, getRuns())),
+    clear: () => saveRuns(getRuns().filter((r) => r.profileId !== activeId)),
+  };
 }
 
-/** Shown at the top of every page while a spaced-retrieval run is going. */
+/** Shown at the top of every page while spaced-retrieval questions are running. */
 export function SrtBanner({ onPage }: { onPage: boolean }) {
-  const { activeId, settings } = useSettings();
-  const [run] = useSrtRun();
-  const now = useNow(!!run, 1000);
-  if (!run || run.profileId !== activeId || onPage || run.dueAt === null) return null;
-  const target = settings.srtTargets.find((t) => t.id === run.targetId);
-  if (!target) return null;
-  const left = (run.dueAt - now) / 1000;
-  return left <= 0 ? (
+  const { runs } = useSrtRuns();
+  const running = inOrder(runs);
+  const now = useNow(running.length > 0, 1000);
+  if (onPage || running.length === 0) return null;
+  const due = running.filter((r) => isDue(r, now)).length;
+  return due > 0 ? (
     <a className="srt-banner due" href="#/spaced-retrieval">
-      ⏱️ Time to ask the spaced-retrieval question → Go
+      ⏱️ Time to ask {due === 1 ? 'a spaced-retrieval question' : `${due} spaced-retrieval questions`} → Go
     </a>
   ) : (
     <a className="srt-banner" href="#/spaced-retrieval">
-      ⏱️ Spaced retrieval: next question in {clock(left)}
+      ⏱️ Spaced retrieval: next question in {clock(((running[0].dueAt ?? now) - now) / 1000)}
     </a>
   );
 }
 
 export default function SpacedRetrieval() {
   const { settings, activeId } = useSettings();
-  const [savedRun, setRun] = useSrtRun();
-  const run = savedRun && savedRun.profileId === activeId ? savedRun : null;
-  const target = run ? settings.srtTargets.find((t) => t.id === run.targetId) : undefined;
-  const [missed, setMissed] = useState(false);
-  const [finished, setFinished] = useState<SrtRun | null>(null);
-  const now = useNow(!!run, 500);
+  const targets = settings.srtTargets;
+  const { runs, put, clear } = useSrtRuns();
+  const [missedId, setMissedId] = useState<string | null>(null);
+  const [finished, setFinished] = useState<{ run: SrtRun; question: string }[] | null>(null);
+  const running = inOrder(runs);
+  const now = useNow(running.length > 0, 500);
+  const targetOf = (r?: SrtRun) => targets.find((t) => t.id === r?.targetId);
+
+  const missed = targets.find((t) => t.id === missedId);
+  const due = running.filter((r) => isDue(r, now));
+  const asking = missed ? undefined : due[0];
+  const target = targetOf(asking);
+
+  const askKey = asking ? `${asking.targetId}-${asking.probes.length}` : '';
   const [askedAt, setAskedAt] = useState(Date.now());
-
-  const due = run && target && (run.dueAt === null || now >= run.dueAt);
   useEffect(() => {
-    if (due) setAskedAt(Date.now());
-  }, [due]);
+    if (askKey) setAskedAt(Date.now());
+  }, [askKey]);
 
-  if (settings.srtTargets.length === 0) {
-    return (
-      <TaskPage id="spaced-retrieval">
-        <div className="question">
-          <p className="q-text">No spaced-retrieval targets yet for {settings.nickname || 'this patient'}.</p>
-          <p>
-            Open <b>🔒 Clinician → Settings → Memory</b> and add one, for example “What is your room number?” → “Room 112”, or “How do you
-            call for help?” → “Press the red button”.
-          </p>
-        </div>
-      </TaskPage>
-    );
-  }
-
-  if (finished) {
-    return (
-      <TaskPage id="spaced-retrieval">
-        <RunSummary run={finished} question={settings.srtTargets.find((t) => t.id === finished.targetId)?.question ?? ''} />
-        <button className="primary" onClick={() => setFinished(null)}>
-          Start another
-        </button>
-      </TaskPage>
-    );
-  }
-
-  if (!run || !target) {
-    return (
-      <TaskPage id="spaced-retrieval" intro="We will practice one important fact. I will ask you again and again, with more time in between.">
-        <div className="question">
-          <h2>Pick a target</h2>
-          <div className="choice-grid">
-            {settings.srtTargets.map((t) => (
-              <button key={t.id} className="choice-btn" onClick={() => setRun(startRun(activeId, t.id))}>
-                <span className="choice-label">
-                  {t.question}
-                  <small className="muted"> → {t.answer}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </TaskPage>
-    );
-  }
+  // Switching patients on this page must not carry over the last patient's screen.
+  useEffect(() => {
+    setMissedId(null);
+    setFinished(null);
+  }, [activeId]);
 
   function mark(correct: boolean) {
-    if (!run || !target) return;
-    const interval = run.index < 0 ? 0 : SRT_INTERVALS[run.index];
+    if (!asking || !target) return;
+    const next = recordProbe(asking, correct);
+    const { interval } = next.probes[next.probes.length - 1];
     logChoice({
       nickname: settings.nickname,
       module: 'spaced-retrieval',
@@ -114,37 +88,45 @@ export default function SpacedRetrieval() {
       correct,
       seconds: Math.round((Date.now() - askedAt) / 1000),
     });
-    setRun(recordProbe(run, correct));
-    setMissed(!correct);
+    put(next);
+    setMissedId(correct ? null : target.id);
   }
 
-  const stop = () => {
-    setFinished(run);
-    setRun(null);
-    setMissed(false);
-  };
+  function finish() {
+    setFinished(runs.map((run) => ({ run, question: targetOf(run)!.question })));
+    clear();
+    setMissedId(null);
+  }
 
-  if (missed) {
+  if (finished) {
     return (
       <TaskPage id="spaced-retrieval">
-        <div className="question srt-card">
-          <p className="q-text">{target.question}</p>
-          <p className="srt-answer">{target.answer}</p>
-          <p>Say it with me: “{target.answer}.” Then say it once more on your own.</p>
-          <ReadAloud text={`${target.question} ${target.answer}. Say it with me: ${target.answer}.`} />
-          <button className="primary" onClick={() => setMissed(false)} autoFocus>
-            They said it. Start the shorter wait →
-          </button>
-        </div>
-        <RunStats run={run} />
+        <Summary results={finished} />
+        <button className="primary" onClick={() => setFinished(null)}>
+          Start another session
+        </button>
       </TaskPage>
     );
   }
 
-  if (due) {
-    return (
-      <TaskPage id="spaced-retrieval">
+  return (
+    <TaskPage
+      id="spaced-retrieval"
+      intro={runs.length === 0 ? 'We will practice important facts. I will ask you again and again, with more time in between.' : undefined}
+    >
+      {missed ? (
         <div className="question srt-card">
+          <p className="q-text">{missed.question}</p>
+          <p className="srt-answer">{missed.answer}</p>
+          <p>Say it with me: “{missed.answer}.” Then say it once more on your own.</p>
+          <ReadAloud text={`${missed.question} ${missed.answer}. Say it with me: ${missed.answer}.`} />
+          <button className="primary" onClick={() => setMissedId(null)}>
+            They said it. Keep going →
+          </button>
+        </div>
+      ) : asking && target ? (
+        <div className="question srt-card">
+          {due.length > 1 && <p className="muted small">{due.length - 1} more ready after this one</p>}
           <div className="q-prompt">
             <p className="q-text srt-question">{target.question}</p>
             <ReadAloud text={target.question} />
@@ -161,70 +143,260 @@ export default function SpacedRetrieval() {
             </div>
           </div>
         </div>
-        <RunStats run={run} onStop={stop} />
-      </TaskPage>
-    );
-  }
-
-  const left = ((run.dueAt ?? now) - now) / 1000;
-  return (
-    <TaskPage id="spaced-retrieval">
-      <div className="question srt-card">
-        <p className="muted">Next question in</p>
-        <p className="big-timer" aria-live="off">
-          {clock(left)}
-        </p>
-        <p>Talk about something else or do another task. You can leave this page. A reminder shows at the top when it’s time.</p>
-        <div className="button-row">
-          <button className="button" onClick={() => setRun({ ...run, dueAt: Date.now() })}>
-            Ask now
-          </button>
+      ) : running.length > 0 ? (
+        <div className="question srt-card">
+          <p className="muted">Next question in</p>
+          <p className="big-timer" aria-live="off">
+            {clock(((running[0].dueAt ?? now) - now) / 1000)}
+          </p>
+          <p>Talk about something else or do another task. You can leave this page. A reminder shows at the top when it’s time.</p>
         </div>
-      </div>
-      <RunStats run={run} onStop={stop} />
+      ) : (
+        runs.length > 0 && (
+          <div className="question srt-card">
+            <p className="q-text">Every question is stopped. Start one again below, or finish to see the summary.</p>
+          </div>
+        )
+      )}
+      <QuestionList
+        key={activeId}
+        runs={runs}
+        askingId={asking?.targetId ?? null}
+        now={now}
+        onStart={(ids) => put(...ids.map((id, i) => startRun(activeId, id, Date.now() + i)))}
+        onChange={(run) => put(run)}
+        onFinish={finish}
+      />
     </TaskPage>
   );
 }
 
-function RunStats({ run, onStop }: { run: SrtRun; onStop?: () => void }) {
-  const wait = run.index < 0 ? 0 : SRT_INTERVALS[run.index];
+/** Every question for this patient: start, stop, add and edit, before or during a session. Same list as in settings. */
+function QuestionList({ runs, askingId, now, onStart, onChange, onFinish }: {
+  runs: SrtRun[];
+  askingId: string | null;
+  now: number;
+  onStart: (targetIds: string[]) => void;
+  onChange: (run: SrtRun) => void;
+  onFinish: () => void;
+}) {
+  const { settings, update } = useSettings();
+  const targets = settings.srtTargets;
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const inSession = runs.length > 0;
+  const notStarted = targets.filter((t) => !runs.some((r) => r.targetId === t.id));
+  const active = runs.filter((r) => !r.stopped).length;
+
   return (
-    <div className="srt-stats">
-      <span>
-        Current wait: <b>{wait ? spokenDuration(wait) : 'none yet'}</b>
-      </span>
-      <span>
-        Longest recalled: <b>{run.best ? spokenDuration(run.best) : '—'}</b>
-      </span>
-      <span>
-        Questions: <b>{run.probes.length}</b> ({run.probes.filter((p) => p.correct).length} recalled)
-      </span>
-      {onStop && (
-        <button className="button" onClick={onStop}>
-          Stop for today
-        </button>
+    <section className="question srt-list" aria-label="Questions">
+      <div className="srt-list-head">
+        <h2>{inSession ? `${active} question${active === 1 ? '' : 's'} running` : 'Questions'}</h2>
+        {inSession && (
+          <button className="button" onClick={onFinish}>
+            Finish for today
+          </button>
+        )}
+      </div>
+      <p className="muted small">
+        {targets.length === 0
+          ? `No questions yet for ${settings.nickname || 'this patient'}. Type the question you want to ask and the answer you want back.`
+          : 'Start with one question. To make it harder, start or add more at any time. Each one has its own timer.'}
+      </p>
+
+      <ul className="srt-rows">
+        {targets.map((t) => {
+          const run = runs.find((r) => r.targetId === t.id);
+          if (editingId === t.id)
+            return (
+              <li key={t.id}>
+                <TargetForm
+                  start={t}
+                  onSave={(question, answer) => {
+                    update({ srtTargets: targets.map((x) => (x.id === t.id ? { ...x, question, answer } : x)) });
+                    setEditingId(null);
+                  }}
+                  onCancel={() => setEditingId(null)}
+                  onRemove={() => {
+                    if (!window.confirm(`Remove “${t.question}”? Answers already recorded are kept.`)) return;
+                    update({ srtTargets: targets.filter((x) => x.id !== t.id) });
+                    setEditingId(null);
+                  }}
+                />
+              </li>
+            );
+          return (
+            <li key={t.id} className={run && !run.stopped ? 'on' : ''}>
+              <div className="srt-row-text">
+                <b>{t.question}</b>
+                {/* The answer would give it away once practice starts. */}
+                {!inSession && <span className="muted"> → {t.answer}</span>}
+                {run && <RunStatus run={run} asking={askingId === t.id} now={now} />}
+              </div>
+              <div className="srt-row-buttons">
+                {!run ? (
+                  <button className="primary" onClick={() => onStart([t.id])}>
+                    Start
+                  </button>
+                ) : run.stopped ? (
+                  <button className="button" onClick={() => onChange({ ...run, stopped: false, dueAt: Date.now() })}>
+                    Start again
+                  </button>
+                ) : (
+                  <>
+                    {!isDue(run, now) && (
+                      <button className="button" onClick={() => onChange({ ...run, dueAt: Date.now() })}>
+                        Ask now
+                      </button>
+                    )}
+                    <button className="button" onClick={() => onChange({ ...run, stopped: true })}>
+                      Stop
+                    </button>
+                  </>
+                )}
+                <button className="button" onClick={() => setEditingId(t.id)} aria-label={`Edit: ${t.question}`}>
+                  Edit
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {adding || targets.length === 0 ? (
+        <TargetForm
+          examples={SRT_EXAMPLES.filter((ex) => !targets.some((t) => t.question === ex.question))}
+          onSave={(question, answer, startNow) => {
+            const t = newTarget(question, answer);
+            update({ srtTargets: [...targets, t] });
+            if (startNow) onStart([t.id]);
+          }}
+          onCancel={targets.length > 0 ? () => setAdding(false) : undefined}
+        />
+      ) : (
+        <div className="button-row">
+          <button className="button" onClick={() => setAdding(true)}>
+            + Add a question
+          </button>
+          {notStarted.length > 1 && (
+            <button className="button" onClick={() => onStart(notStarted.map((t) => t.id))}>
+              Start all {notStarted.length}
+            </button>
+          )}
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
-function RunSummary({ run, question }: { run: SrtRun; question: string }) {
+/** Type a question and its answer. Used to add a new one, or to edit one (when `start` is given). */
+function TargetForm({ start, examples = [], onSave, onCancel, onRemove }: {
+  start?: SrtTarget;
+  examples?: Omit<SrtTarget, 'id'>[];
+  onSave: (question: string, answer: string, startNow: boolean) => void;
+  onCancel?: () => void;
+  onRemove?: () => void;
+}) {
+  const [question, setQuestion] = useState(start?.question ?? '');
+  const [answer, setAnswer] = useState(start?.answer ?? '');
+  const ready = question.trim() !== '' && answer.trim() !== '';
+
+  function save(startNow: boolean) {
+    if (!ready) return;
+    onSave(question.trim(), answer.trim(), startNow);
+    if (!start) {
+      setQuestion('');
+      setAnswer('');
+    }
+  }
+
+  return (
+    <form
+      className="srt-form"
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        save(!start);
+      }}
+    >
+      <label>
+        Question
+        <input className="text-input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Type the question you will ask" autoComplete="off" />
+      </label>
+      <label>
+        Answer
+        <input className="text-input" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type the answer you want back" autoComplete="off" />
+      </label>
+      <div className="button-row">
+        <button type="submit" className="primary" disabled={!ready}>
+          {start ? 'Save' : 'Add and start'}
+        </button>
+        {!start && (
+          <button type="button" className="button" disabled={!ready} onClick={() => save(false)}>
+            Add for later
+          </button>
+        )}
+        {onCancel && (
+          <button type="button" className="button" onClick={onCancel}>
+            {start ? 'Cancel' : 'Close'}
+          </button>
+        )}
+        {onRemove && (
+          <button type="button" className="button danger" onClick={onRemove}>
+            Remove
+          </button>
+        )}
+      </div>
+      {examples.length > 0 && (
+        <p className="muted small srt-examples">
+          Ideas:{' '}
+          {examples.map((ex) => (
+            <button type="button" key={ex.question} className="link-btn" onClick={() => (setQuestion(ex.question), setAnswer(ex.answer))}>
+              {ex.question}
+            </button>
+          ))}
+        </p>
+      )}
+    </form>
+  );
+}
+
+const recalled = (run: SrtRun) => run.probes.filter((p) => p.correct).length;
+
+function RunStatus({ run, asking, now }: { run: SrtRun; asking: boolean; now: number }) {
+  const wait = run.index < 0 ? 0 : SRT_INTERVALS[run.index];
+  return (
+    <span className="srt-stats">
+      <b>{run.stopped ? 'Stopped' : asking ? 'Asking now' : isDue(run, now) ? 'Up next' : `In ${clock((run.dueAt! - now) / 1000)}`}</b>
+      <span>Wait: {wait ? spokenDuration(wait) : 'none yet'}</span>
+      <span>Longest recalled: {run.best ? spokenDuration(run.best) : '—'}</span>
+      <span>
+        {run.probes.length ? `${recalled(run)} of ${run.probes.length} recalled` : 'Not asked yet'}
+      </span>
+    </span>
+  );
+}
+
+function Summary({ results }: { results: { run: SrtRun; question: string }[] }) {
   return (
     <div className="question">
       <h2>Spaced retrieval summary</h2>
-      <p className="q-text">{question}</p>
-      <p>
-        Longest time recalled: <b>{run.best ? spokenDuration(run.best) : 'not yet past right away'}</b>. {run.probes.length} questions,{' '}
-        {run.probes.filter((p) => p.correct).length} recalled.
-      </p>
-      <ol className="steps-list">
-        {run.probes.map((p, i) => (
-          <li key={i}>
-            {p.interval ? `After ${spokenDuration(p.interval)}` : 'Right away'}: {p.correct ? '✓ recalled' : '✗ missed'}
-          </li>
-        ))}
-      </ol>
-      <p className="muted">Each question is saved in This session and the CSV export.</p>
+      {results.map(({ run, question }) => (
+        <div key={run.targetId} className="srt-result">
+          <p className="q-text">{question}</p>
+          <p>
+            Longest time recalled: <b>{run.best ? spokenDuration(run.best) : 'not yet past right away'}</b>. Asked {run.probes.length}{' '}
+            time{run.probes.length === 1 ? '' : 's'}, {recalled(run)} recalled.
+          </p>
+          <ol className="steps-list">
+            {run.probes.map((p, i) => (
+              <li key={i}>
+                {p.interval ? `After ${spokenDuration(p.interval)}` : 'Right away'}: {p.correct ? '✓ recalled' : '✗ missed'}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+      <p className="muted">Each answer is saved in This visit and the CSV export.</p>
     </div>
   );
 }

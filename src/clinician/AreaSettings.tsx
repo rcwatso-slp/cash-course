@@ -3,6 +3,7 @@ import { EXERCISES, STRATEGIES } from '../data/hub/swallow';
 import { AREAS } from '../hub/areas';
 import type { AreaId, ExerciseRx, Level, ResponseMode, SrtTarget } from '../hub/types';
 import { useSettings, type Settings } from '../lib/settings';
+import { newTarget, SRT_EXAMPLES } from '../lib/srt';
 import { Field, Select, Toggle } from './fields';
 
 const LEVELS = (names: [string, string, string]): [Level, string][] => [
@@ -10,16 +11,6 @@ const LEVELS = (names: [string, string, string]): [Level, string][] => [
   [2, `2: ${names[1]}`],
   [3, `3: ${names[2]}`],
 ];
-
-const SRT_EXAMPLES: Omit<SrtTarget, 'id'>[] = [
-  { question: 'What is your room number?', answer: 'Room 112' },
-  { question: 'How do you call for help?', answer: 'Press the red call button' },
-  { question: 'What do you do before you stand up?', answer: 'Lock my wheelchair brakes' },
-  { question: 'What do you do before you swallow?', answer: 'Tuck my chin' },
-  { question: 'What day does your family visit?', answer: 'Sunday' },
-];
-
-const newId = () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** Settings for the hub areas, shown only for areas this patient uses. */
 export function AreaSettings() {
@@ -74,7 +65,7 @@ export function AreaSettings() {
           <Field label="Wait before recall" hint="Filler time between learning the list and saying it back.">
             <Select label="Recall delay" value={s.recallDelay} options={[[0, 'None'], [15, '15 seconds'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']]} onChange={set('recallDelay')} />
           </Field>
-          <Field label="Spaced retrieval targets" hint="One important fact per line: the question you ask, and the answer you want.">
+          <Field label="Spaced retrieval questions" hint="Add as many as you like: the question you ask, and the answer you want. This is the same list as on the Spaced Retrieval page, where you can also add and edit.">
             <SrtEditor targets={s.srtTargets} onChange={set('srtTargets')} />
           </Field>
         </section>
@@ -186,7 +177,7 @@ function SrtEditor({ targets, onChange }: { targets: SrtTarget[]; onChange: (t: 
           className="primary"
           disabled={!q.trim() || !a.trim()}
           onClick={() => {
-            onChange([...targets, { id: newId(), question: q.trim(), answer: a.trim() }]);
+            onChange([...targets, newTarget(q, a)]);
             setQ('');
             setA('');
           }}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cell, expectedBox, firstWrongStep, makePillTask, makeScanGrid, scanResult, trailSequence, wrongCells, type Med } from './executive';
 import { DEFAULT_SETTINGS, OLD_SETTINGS_KEY, PIN_KEY, PROFILES_KEY, loadStore, type ProfileStore } from './settings';
-import { nextStep, recordProbe, SRT_INTERVALS, startRun } from './srt';
+import { inOrder, isDue, nextStep, recordProbe, SRT_INTERVALS, startRun, withRun } from './srt';
 import { matchesWord, normalize } from './text';
 import { itemKey, mergeSeen, pickNext } from './seen';
 import { banksFor } from '../hub/banks';
@@ -81,6 +81,29 @@ describe('spaced retrieval', () => {
     expect(run.index).toBe(1);
     expect(run.best).toBe(60);
     expect(run.probes).toHaveLength(4);
+  });
+  it('runs several questions at once, each on its own timer', () => {
+    const room = recordProbe(startRun('p1', 'room', 0), true, 0); // due at 30 s
+    const help = recordProbe(recordProbe(startRun('p1', 'help', 0), true, 0), true, 30_000); // due at 90 s
+    let runs = [help, room].reduce(withRun, [] as ReturnType<typeof startRun>[]);
+    expect(inOrder(runs).map((r) => r.targetId)).toEqual(['room', 'help']);
+    // A question added later waits its turn behind one that is already overdue.
+    runs = withRun(runs, startRun('p1', 'new', 40_000));
+    expect(inOrder(runs).filter((r) => isDue(r, 40_000)).map((r) => r.targetId)).toEqual(['room', 'new']);
+    // Marking one leaves the others alone, and a stopped one is not asked.
+    runs = withRun(runs, recordProbe(room, true, 40_000));
+    runs = withRun(runs, { ...runs.find((r) => r.targetId === 'new')!, stopped: true });
+    expect(runs).toHaveLength(3);
+    expect(inOrder(runs).map((r) => r.targetId)).toEqual(['help', 'room']);
+    // The same question for another patient is a separate run.
+    expect(withRun(runs, startRun('p2', 'room', 0))).toHaveLength(4);
+  });
+  it('does not credit a full wait when the question is asked early', () => {
+    let run = startRun('p1', 't1', 0);
+    for (const at of [0, 30_000, 90_000]) run = recordProbe(run, true, at); // now waiting 2 min
+    run = recordProbe(run, true, 100_000); // asked after 10 s
+    expect(run.probes[3].interval).toBe(10);
+    expect(run.best).toBe(60);
   });
 });
 
