@@ -5,14 +5,16 @@ import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { pick, randInt } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
 import { chunksOf, goodChunks, suggestedBreaks } from '../../lib/workout';
+import type { Level } from '../../hub/types';
 
-const KINDS: Record<1 | 2 | 3, { label: string; len: number }[]> = {
+const KINDS: Record<Level, { label: string; len: number }[]> = {
   1: [{ label: 'phone number', len: 7 }, { label: 'confirmation code', len: 6 }],
   2: [{ label: 'phone number with area code', len: 10 }, { label: 'order number', len: 8 }],
   3: [{ label: 'account number', len: 12 }, { label: 'phone number with area code', len: 10 }, { label: 'card number', len: 11 }],
+  4: [{ label: 'gift card number', len: 16 }, { label: 'package tracking number', len: 14 }, { label: 'insurance member number', len: 13 }],
 };
 
-function makeNumber(level: 1 | 2 | 3) {
+function makeNumber(level: Level) {
   const kind = pick(KINDS[level]);
   const digits = Array.from({ length: kind.len }, (_, i) => String(i === 0 ? randInt(2, 9) : randInt(0, 9))).join('');
   return { label: kind.label, digits };
@@ -46,9 +48,9 @@ export default function ChunkIt() {
           <div className="question">
             <div className="q-prompt">
               <p className="q-text">
-                Here is a {label}. Tap between the numbers to break it into chunks of 2, 3 or 4.
+                Here is {/^[aeiou]/.test(label) ? 'an' : 'a'} {label}. Tap between the numbers to break it into chunks of 2, 3 or 4.
               </p>
-              <ReadAloud text={`Here is a ${label}: ${digits.split('').join(' ')}. Break it into chunks of 2, 3 or 4.`} />
+              <ReadAloud text={`Here is ${/^[aeiou]/.test(label) ? 'an' : 'a'} ${label}: ${digits.split('').join(' ')}. Break it into chunks of 2, 3 or 4.`} />
             </div>
             <div className="chunk-row" aria-label="Number with places to break it">
               {digits.split('').map((d, i) => (

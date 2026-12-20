@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { breakdown, formatMoney } from '../lib/money';
+import { BILLS, breakdown, formatMoney } from '../lib/money';
 import { makeChangeProblem } from '../lib/problems';
 import { useSettings } from '../lib/settings';
 import { changeHelps } from '../components/helps';
@@ -58,7 +58,7 @@ export default function QuickChange() {
               The price is <b>{formatMoney(price)}</b>.
             </p>
             <p className="q-text">You pay with {formatMoney(paid)}:</p>
-            <MoneyPile denoms={breakdown(paid, [2000, 1000, 500, 100])} />
+            <MoneyPile denoms={breakdown(paid, BILLS)} />
             <p className="q-text">How much change should you get back?</p>
           </div>
         }

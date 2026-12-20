@@ -25,7 +25,7 @@ const GOALS: Goal[] = [
   { id: 'swish', name: 'Nintendough Swish 2', emoji: '🕹️', price: 44999 },
 ];
 
-const WEEKLY: Record<PriceLevel, Cents[]> = { 1: [500, 1000], 2: [500, 1000, 2000], 3: [500, 1000, 1500, 2000, 2500], 4: [500, 1000, 1500, 2000, 2500] };
+const WEEKLY: Record<PriceLevel, Cents[]> = { 1: [500, 1000], 2: [500, 1000, 2000], 3: [500, 1000, 1500, 2000, 2500], 4: [500, 1000, 1500, 2000, 2500], 5: [750, 1250, 1750, 2250, 3250] };
 
 interface Problem {
   type: 'more' | 'weeks';

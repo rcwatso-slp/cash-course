@@ -1,5 +1,6 @@
 // Pure logic for Mental Workout, Chunk It and Deductions, so it can be tested.
 import { SCRAMBLE_SENTENCES, SIZE_ITEMS, WORKOUT_WORDS } from '../data/hub/mental';
+import type { Level } from '../hub/types';
 import { pick, shuffle } from './random';
 
 // ---------- Mental Workout ----------
@@ -15,8 +16,8 @@ export interface WorkoutItem {
   emojis?: Record<string, string>;
 }
 
-export function makeWorkout(mode: WorkoutMode, level: 1 | 2 | 3): WorkoutItem {
-  const n = level + 2; // 3, 4 or 5 words
+export function makeWorkout(mode: WorkoutMode, level: Level): WorkoutItem {
+  const n = level + 2; // 3, 4, 5 or 6 words
   if (mode === 'unscramble') {
     const sentence = pick(SCRAMBLE_SENTENCES[level]);
     const words = sentence.split(' ');
@@ -26,9 +27,12 @@ export function makeWorkout(mode: WorkoutMode, level: 1 | 2 | 3): WorkoutItem {
   }
   if (mode === 'size') {
     // Spread the picks so sizes are clearly different.
-    const items = shuffle(SIZE_ITEMS).slice(0, 15);
-    const chosen: typeof SIZE_ITEMS = [];
-    for (const it of items) if (chosen.length < n && chosen.every((c) => Math.abs(c.rank - it.rank) >= 2)) chosen.push(it);
+    let chosen: typeof SIZE_ITEMS = [];
+    // A random pick can leave no room for the last one, so try again until all fit.
+    while (chosen.length < n) {
+      chosen = [];
+      for (const it of shuffle(SIZE_ITEMS)) if (chosen.length < n && chosen.every((c) => Math.abs(c.rank - it.rank) >= 2)) chosen.push(it);
+    }
     const shown = shuffle(chosen);
     return {
       mode,
@@ -53,10 +57,11 @@ export function chunksOf(digits: string, breaks: number[]): string[] {
 /** Good chunks are 2 to 4 digits long. */
 export const goodChunks = (chunks: string[]): boolean => chunks.length > 1 && chunks.every((c) => c.length >= 2 && c.length <= 4);
 
-/** A sensible default chunking: 3-3-4 for phone numbers, otherwise groups of 3 or 4. */
+/** A sensible default chunking: 3-3-4 for phone numbers, 4-4-4-4 for card numbers, otherwise groups of 3 or 4. */
 export function suggestedBreaks(len: number): number[] {
   if (len === 7) return [3];
   if (len === 10) return [3, 6];
+  if (len === 16) return [4, 8, 12];
   const out: number[] = [];
   let i = 0;
   while (len - i > 4) {
@@ -101,13 +106,26 @@ export function possibleOwners(n: number, clues: Clue[], askThing: number): numb
  * Clues are "does not" first, so the answer has to be worked out; the answer is never stated.
  */
 export function makePuzzle(n: number, askThing = Math.floor(Math.random() * n)): Puzzle {
+  // Five people with only "does not" clues can take 14 of them. Keep it hard, but short enough to hold in mind.
+  for (;;) {
+    const puzzle = tryPuzzle(n, askThing);
+    if (puzzle.clues.length <= MAX_CLUES) return puzzle;
+  }
+}
+
+const MAX_CLUES = 9;
+
+function tryPuzzle(n: number, askThing: number): Puzzle {
   const perms = permutations(n);
   const solution = pick(perms);
   const owner = solution.indexOf(askThing);
   const all: Clue[] = [];
   for (let p = 0; p < n; p++) for (let t = 0; t < n; t++) all.push({ person: p, thing: t, has: solution[p] === t });
   const usable = all.filter((c) => !(c.has && (c.person === owner || c.thing === askThing)));
-  const ordered = [...shuffle(usable.filter((c) => !c.has)), ...shuffle(usable.filter((c) => c.has))];
+  const facts = shuffle(usable.filter((c) => c.has));
+  // With five people, one thing is told outright to get started.
+  const given = n >= 5 ? facts.splice(0, 1) : [];
+  const ordered = [...given, ...shuffle(usable.filter((c) => !c.has)), ...facts];
   const clues: Clue[] = [];
   for (const c of ordered) {
     if (possibleOwners(n, clues, askThing).length === 1) break;

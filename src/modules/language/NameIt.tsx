@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Question } from '../../components/Question';
-import { CATEGORY_NAMES, picturesUpTo, PICTURES, type PictureWord } from '../../data/hub/pictures';
+import { CATEGORY_NAMES, foilPool, picturesUpTo, type PictureWord } from '../../data/hub/pictures';
 import { SetFrame, TaskPage, useDeck, useSet } from '../../hub/Drill';
 import { makeOptions, NAMING_CUES, namingHelps } from '../../hub/helps';
 import { shuffle } from '../../lib/random';
@@ -8,8 +8,8 @@ import { useSettings } from '../../lib/settings';
 
 /** Wrong choices: same category first (harder), then anything else. */
 export function pictureFoils(target: PictureWord, n: number, sameCategory = true): PictureWord[] {
-  const same = shuffle(PICTURES.filter((p) => p.category === target.category && p.word !== target.word));
-  const other = shuffle(PICTURES.filter((p) => p.category !== target.category));
+  const same = shuffle(foilPool(target).filter((p) => p.category === target.category));
+  const other = shuffle(foilPool(target).filter((p) => p.category !== target.category));
   return (sameCategory ? [...same, ...other] : [...other]).slice(0, n);
 }
 

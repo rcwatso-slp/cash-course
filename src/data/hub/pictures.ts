@@ -2,6 +2,8 @@
 // Used by Name It, Point to It, Follow Directions, Word List and Matching Pairs.
 // level: 1 = very common, 2 = common, 3 = less common / longer word.
 
+import type { Level } from '../../hub/types';
+
 export interface PictureWord {
   word: string;
   emoji: string;
@@ -12,7 +14,7 @@ export interface PictureWord {
   sound: string;
   /** Other names that also count. */
   also?: string[];
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export type Category = 'food' | 'drink' | 'clothing' | 'home' | 'kitchen' | 'bathroom' | 'animal' | 'vehicle' | 'nature' | 'object' | 'health' | 'music';
@@ -177,6 +179,33 @@ export const PICTURES: PictureWord[] = [
   { word: 'piano', emoji: '🎹', category: 'music', cue: 'It has black and white keys.', sound: 'pee', also: ['keyboard'], level: 2 },
   { word: 'trumpet', emoji: '🎺', category: 'music', cue: 'A shiny horn you blow into.', sound: 'tr', also: ['horn'], level: 3 },
   { word: 'violin', emoji: '🎻', category: 'music', cue: 'You play it with a bow under your chin.', sound: 'vi', also: ['fiddle'], level: 3 },
+  // Level 4: less common words
+  { word: 'avocado', emoji: '🥑', category: 'food', cue: 'A green fruit with a big pit. Guacamole is made from it.', sound: 'a', level: 4 },
+  { word: 'pretzel', emoji: '🥨', category: 'food', cue: 'A salty baked snack twisted into a knot.', sound: 'pr', level: 4 },
+  { word: 'garlic', emoji: '🧄', category: 'food', cue: 'It has cloves and a strong smell. It flavors pasta sauce.', sound: 'gar', level: 4 },
+  { word: 'lobster', emoji: '🦞', category: 'animal', cue: 'A red sea animal with big claws. Some people eat it with butter.', sound: 'lob', level: 4 },
+  { word: 'octopus', emoji: '🐙', category: 'animal', cue: 'A sea animal with eight arms.', sound: 'oc', level: 4 },
+  { word: 'flamingo', emoji: '🦩', category: 'animal', cue: 'A tall pink bird that stands on one leg.', sound: 'fla', level: 4 },
+  { word: 'kangaroo', emoji: '🦘', category: 'animal', cue: 'It hops and carries its baby in a pouch.', sound: 'kang', level: 4 },
+  { word: 'scorpion', emoji: '🦂', category: 'animal', cue: 'A desert creature with a stinger on its tail.', sound: 'scor', level: 4 },
+  { word: 'canoe', emoji: '🛶', category: 'vehicle', cue: 'A narrow boat you move with a paddle.', sound: 'ca', also: ['kayak'], level: 4 },
+  { word: 'parachute', emoji: '🪂', category: 'object', cue: 'It slows you down when you jump from a plane.', sound: 'pa', also: ['parachuting', 'paraglider'], level: 4 },
+  { word: 'volcano', emoji: '🌋', category: 'nature', cue: 'A mountain that can erupt with lava.', sound: 'vol', level: 4 },
+  { word: 'compass', emoji: '🧭', category: 'object', cue: 'Its needle points north.', sound: 'com', level: 4 },
+  { word: 'telescope', emoji: '🔭', category: 'object', cue: 'You look through it to see stars and planets.', sound: 'te', level: 4 },
+  { word: 'microscope', emoji: '🔬', category: 'object', cue: 'Scientists look through it to see tiny things.', sound: 'my', level: 4 },
+  { word: 'stethoscope', emoji: '🩺', category: 'health', cue: 'A doctor listens to your heart with it.', sound: 'steth', level: 4 },
+  { word: 'syringe', emoji: '💉', category: 'health', cue: 'A nurse uses it to give you a shot.', sound: 'si', also: ['needle', 'shot', 'injection'], level: 4 },
+  { word: 'suitcase', emoji: '🧳', category: 'object', cue: 'You pack your clothes in it for a trip.', sound: 'soot', also: ['luggage'], level: 4 },
+  { word: 'anchor', emoji: '⚓', category: 'object', cue: 'A heavy hook that keeps a ship from drifting.', sound: 'ang', level: 4 },
+  { word: 'ladder', emoji: '🪜', category: 'object', cue: 'You climb its rungs to reach a roof.', sound: 'la', level: 4 },
+  { word: 'fire extinguisher', emoji: '🧯', category: 'home', cue: 'A red can you spray to put out flames.', sound: 'fi', also: ['extinguisher'], level: 4 },
+  { word: 'saxophone', emoji: '🎷', category: 'music', cue: 'A curved brass-colored instrument played in jazz.', sound: 'sax', also: ['sax'], level: 4 },
+  { word: 'accordion', emoji: '🪗', category: 'music', cue: 'You squeeze it in and out while you press its keys.', sound: 'a', level: 4 },
 ];
 
-export const picturesUpTo = (level: number) => PICTURES.filter((p) => p.level <= level);
+/** Levels 1–3 add words as they go up. Level 4 drops the easy ones and keeps only the less common words. */
+export const picturesUpTo = (level: number) => PICTURES.filter((p) => (level >= 4 ? p.level >= 3 : p.level <= level));
+
+/** Pictures that may be wrong choices for this one. Level 4 words only show up next to other hard words. */
+export const foilPool = (target: PictureWord) => PICTURES.filter((p) => p.word !== target.word && p.emoji !== target.emoji && (p.level < 4 || target.level >= 3));

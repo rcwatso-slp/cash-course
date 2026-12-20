@@ -8,6 +8,7 @@ const SETUPS = {
   1: { cols: 6, rows: 5, perHalf: 4, target: '★', distractors: ['●', '■', '▲'], name: 'star' },
   2: { cols: 8, rows: 6, perHalf: 6, target: 'E', distractors: ['F', 'H', 'L', 'T'], name: 'letter E' },
   3: { cols: 10, rows: 8, perHalf: 8, target: 'b', distractors: ['d', 'p', 'q', 'h'], name: 'letter b' },
+  4: { cols: 10, rows: 12, perHalf: 12, target: 'O', distractors: ['Q', 'C', 'G', 'D', 'Q'], name: 'letter O' },
 } as const;
 
 export default function FindThemAll() {

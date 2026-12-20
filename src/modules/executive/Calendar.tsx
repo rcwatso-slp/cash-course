@@ -4,6 +4,8 @@ import { TaskPage } from '../../hub/Drill';
 import { choiceHelps, makeOptions } from '../../hub/helps';
 import { pick, randInt, shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
+import { durationText } from './Clocks';
+import type { Level } from '../../hub/types';
 
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const EVENTS = [
@@ -37,8 +39,8 @@ interface Ev {
   time: number;
 }
 
-function makeWeek(level: 1 | 2 | 3): Ev[] {
-  const count = level === 1 ? 4 : level === 2 ? 6 : 8;
+export function makeWeek(level: Level): Ev[] {
+  const count = level === 1 ? 4 : level === 2 ? 6 : level === 3 ? 8 : 11;
   // Leave at least one day empty.
   const empty = randInt(0, 6);
   const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => d !== empty);
@@ -62,9 +64,9 @@ type Q =
   | { kind: 'number'; text: string; answer: number; hint: string }
   | { kind: 'yesno'; text: string; answer: boolean; hint: string; why: string };
 
-function makeQuestion(week: Ev[], level: 1 | 2 | 3): Q {
+export function makeQuestion(week: Ev[], level: Level): Q {
   const e = pick(week);
-  const types = level === 1 ? ['day', 'time'] : level === 2 ? ['day', 'time', 'empty', 'count'] : ['leave', 'move', 'count', 'empty', 'leave'];
+  const types = level === 1 ? ['day', 'time'] : level === 2 ? ['day', 'time', 'empty', 'count'] : level === 3 ? ['leave', 'move', 'count', 'empty', 'leave'] : ['ready', 'gap', 'busiest', 'move', 'ready', 'gap'];
   const type = pick(types);
   if (type === 'day') {
     const others = shuffle(WEEK.filter((_, i) => i !== e.day)).slice(0, 3);
@@ -83,7 +85,45 @@ function makeQuestion(week: Ev[], level: 1 | 2 | 3): Q {
     const day = pick(week).day;
     return { kind: 'number', text: `How many things are planned on ${WEEK[day]}?`, answer: week.filter((w) => w.day === day).length, hint: `Look only at ${WEEK[day]}. Count the boxes.` };
   }
-  if (type === 'leave') {
+  if (type === 'ready') {
+    const [dress, travel] = [pick([30, 45, 60]), pick([20, 25, 35])];
+    const start = e.time - dress - travel;
+    return {
+      kind: 'choice',
+      text: `You need ${dress} minutes to get ready and ${travel} minutes to get to ${e.name} on ${WEEK[e.day]}. What time should you start getting ready?`,
+      labels: [start, e.time - travel, e.time - dress, start - 15].map(timeText),
+      hint: `${e.name} is at ${timeText(e.time)}. Go back ${travel} minutes for the trip, then ${dress} more to get ready.`,
+      why: `${dress} + ${travel} is ${dress + travel} minutes. That long before ${timeText(e.time)} is ${timeText(start)}.`,
+    };
+  }
+  // Two plans on the same day, one after the other.
+  const pairs = week.slice(1).flatMap((w, i) => (w.day === week[i].day && w.time > week[i].time ? [[week[i], w]] : []));
+  if (type === 'gap' && pairs.length) {
+    const [first, second] = pick(pairs);
+    const gap = second.time - first.time;
+    return {
+      kind: 'choice',
+      text: `On ${WEEK[first.day]}, how long is it from the start of ${first.name} to the start of ${second.name}?`,
+      labels: [...new Set([gap, gap + 30, gap - 15, gap + 60].map(durationText))],
+      hint: `${first.name} is at ${timeText(first.time)} and ${second.name} is at ${timeText(second.time)}. Count up the hours, then the minutes.`,
+      why: `${timeText(first.time)} to ${timeText(second.time)} is ${durationText(gap)}.`,
+    };
+  }
+  if (type === 'busiest' || type === 'gap') {
+    const counts = WEEK.map((_, d) => week.filter((w) => w.day === d).length);
+    const most = Math.max(...counts);
+    if (counts.filter((c) => c === most).length === 1) {
+      const top = counts.indexOf(most);
+      return {
+        kind: 'choice',
+        text: 'Which day is the busiest (the most plans)?',
+        labels: [WEEK[top], ...shuffle(WEEK.filter((_, d) => d !== top && counts[d] > 0)).slice(0, 3)],
+        hint: 'Count the boxes under each day.',
+        why: `${WEEK[top]} has ${most} plans.`,
+      };
+    }
+  }
+  if (type === 'leave' || type === 'gap' || type === 'busiest') {
     const travel = pick([15, 30, 45]);
     const leave = e.time - travel;
     const labels = [leave, e.time, e.time + travel, e.time - travel * 2].map(timeText);
@@ -110,9 +150,9 @@ function makeQuestion(week: Ev[], level: 1 | 2 | 3): Q {
 }
 
 /** Also add a clash sometimes, so "yes" is a real answer to the move question. */
-function weekWithClash(level: 1 | 2 | 3): Ev[] {
+function weekWithClash(level: Level): Ev[] {
   const week = makeWeek(level);
-  if (level === 3 && Math.random() < 0.5 && week.length > 1) {
+  if (level >= 3 && Math.random() < 0.5 && week.length > 1) {
     const a = week.find((w) => w.day < 6);
     if (a) {
       const b = week.find((w) => w !== a && w.day !== a.day + 1);

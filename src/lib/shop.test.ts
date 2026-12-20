@@ -63,7 +63,7 @@ describe('shopping lists', () => {
   it('can always be completed from the store', () => {
     for (const store of STORES) {
       for (let i = 0; i < 100; i++) {
-        const level = ((i % 4) + 1) as 1 | 2 | 3 | 4;
+        const level = ((i % 5) + 1) as 1 | 2 | 3 | 4 | 5;
         const needs = makeShoppingList(store, level);
         // No product may satisfy two needs at once.
         for (const p of store.products) expect(needs.filter((n) => p.tags.includes(n.tag)).length).toBeLessThanOrEqual(1);

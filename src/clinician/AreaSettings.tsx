@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { KnownPeopleEditor } from '../components/KnownPeopleEditor';
 import { EXERCISES, STRATEGIES } from '../data/hub/swallow';
 import { AREAS } from '../hub/areas';
 import type { AreaId, ExerciseRx, Level, ResponseMode, SrtTarget } from '../hub/types';
@@ -6,10 +7,11 @@ import { useSettings, type Settings } from '../lib/settings';
 import { newTarget, SRT_EXAMPLES } from '../lib/srt';
 import { Field, Select, Toggle } from './fields';
 
-const LEVELS = (names: [string, string, string]): [Level, string][] => [
+const LEVELS = (names: [string, string, string, string]): [Level, string][] => [
   [1, `1: ${names[0]}`],
   [2, `2: ${names[1]}`],
   [3, `3: ${names[2]}`],
+  [4, `4: ${names[3]}`],
 ];
 
 /** Settings for the hub areas, shown only for areas this patient uses. */
@@ -56,11 +58,11 @@ export function AreaSettings() {
       {has('memory') && (
         <section>
           <h3>🧠 Memory</h3>
-          <Field label="Level" hint="Word List: pictures → words → heard only. Stories: short → long. Matching Pairs: 3, 6 or 8 pairs. Numbers: start at 3, 5 or 7 digits.">
-            <Select<Level> label="Memory level" value={s.memoryLevel} options={LEVELS(['easier', 'middle', 'harder'])} onChange={set('memoryLevel')} />
+          <Field label="Level" hint="Word List: pictures → words → heard only → heard once, less common words. Stories: short → long, with changes to keep track of. Matching Pairs: 3, 6, 8 or 12 pairs. Names and Faces: 2, 3, 4 or 6 people. Numbers: start at 3, 5, 7 or 9 digits.">
+            <Select<Level> label="Memory level" value={s.memoryLevel} options={LEVELS(['easier', 'middle', 'harder', 'hardest'])} onChange={set('memoryLevel')} />
           </Field>
           <Field label="Words in a Word List">
-            <Select label="Words in list" value={s.wordListLength} options={[3, 4, 5, 6, 7, 8, 10].map((n) => [n, String(n)] as [number, string])} onChange={set('wordListLength')} />
+            <Select label="Words in list" value={s.wordListLength} options={[3, 4, 5, 6, 7, 8, 10, 12].map((n) => [n, String(n)] as [number, string])} onChange={set('wordListLength')} />
           </Field>
           <Field label="Wait before recall" hint="Filler time between learning the list and saying it back.">
             <Select label="Recall delay" value={s.recallDelay} options={[[0, 'None'], [15, '15 seconds'], [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes']]} onChange={set('recallDelay')} />
@@ -68,14 +70,17 @@ export function AreaSettings() {
           <Field label="Spaced retrieval questions" hint="Add as many as you like: the question you ask, and the answer you want. This is the same list as on the Spaced Retrieval page, where you can also add and edit.">
             <SrtEditor targets={s.srtTargets} onChange={set('srtTargets')} />
           </Field>
+          <Field label="Photos of people they know" hint="For “People you know” in Names and Faces. You can also add them on that page.">
+            <KnownPeopleEditor />
+          </Field>
         </section>
       )}
 
       {has('language') && (
         <section>
           <h3>💬 Language</h3>
-          <Field label="Level" hint="Common words and short items → less common words and longer items.">
-            <Select<Level> label="Language level" value={s.languageLevel} options={LEVELS(['common words, simple', 'everyday, two ideas', 'less common, complex'])} onChange={set('languageLevel')} />
+          <Field label="Level" hint="Common words and short items → less common words, longer items, and directions with four steps or a twist.">
+            <Select<Level> label="Language level" value={s.languageLevel} options={LEVELS(['common words, simple', 'everyday, two ideas', 'less common, complex', 'hardest: rare words, long directions'])} onChange={set('languageLevel')} />
           </Field>
           <Field label="Number of choices" hint="For picture and word choices.">
             <Select label="Number of choices" value={s.choiceCount} options={[[2, '2'], [3, '3'], [4, '4'], [6, '6']]} onChange={set('choiceCount')} />
@@ -86,8 +91,8 @@ export function AreaSettings() {
       {has('speech') && (
         <section>
           <h3>🗣️ Speech</h3>
-          <Field label="Level" hint="Say It Clearly and the Pacing Board: words → phrases → sentences.">
-            <Select<Level> label="Speech level" value={s.speechLevel} options={LEVELS(['words / short', 'phrases', 'sentences'])} onChange={set('speechLevel')} />
+          <Field label="Level" hint="Say It Clearly and the Pacing Board: words → phrases → sentences → long sentences with hard words. Loud & Clear uses full sentences at level 4.">
+            <Select<Level> label="Speech level" value={s.speechLevel} options={LEVELS(['words / short', 'phrases', 'sentences', 'long, hard sentences'])} onChange={set('speechLevel')} />
           </Field>
           <Field label="Microphone" hint="Turns on the loudness meter and record-and-listen-back. Sound is never saved or sent. The browser asks permission the first time.">
             <Toggle label="Microphone" checked={s.micOn} onChange={set('micOn')} />
@@ -136,8 +141,8 @@ export function AreaSettings() {
       {has('reasoning') && (
         <section>
           <h3>🧩 Reasoning</h3>
-          <Field label="Level">
-            <Select<Level> label="Reasoning level" value={s.reasoningLevel} options={LEVELS(['concrete, everyday', 'two-step', 'abstract'])} onChange={set('reasoningLevel')} />
+          <Field label="Level" hint="Everyday facts → abstract ideas → judgment calls where more than one answer sounds good.">
+            <Select<Level> label="Reasoning level" value={s.reasoningLevel} options={LEVELS(['concrete, everyday', 'two-step', 'abstract', 'hardest: subtle clues, 5-person puzzles'])} onChange={set('reasoningLevel')} />
           </Field>
         </section>
       )}
@@ -145,8 +150,8 @@ export function AreaSettings() {
       {has('executive') && (
         <section>
           <h3>📋 Thinking & Planning</h3>
-          <Field label="Level" hint="Steps 3–4 → 4–5 → 5–7. Pill box 1 → 2 → 3 medicines. Bigger scanning pages and longer trails.">
-            <Select<Level> label="Thinking level" value={s.executiveLevel} options={LEVELS(['fewer steps', 'more steps', 'most steps'])} onChange={set('executiveLevel')} />
+          <Field label="Level" hint="Steps 3–4 → 4–5 → 5–7 → 8–9. Pill box 1 → 2 → 3 → 4 medicines. Clocks to the half hour → quarter → 5 minutes → 1 minute. Bigger scanning pages, longer trails and fuller calendars.">
+            <Select<Level> label="Thinking level" value={s.executiveLevel} options={LEVELS(['fewer steps', 'more steps', 'many steps', 'hardest: most steps'])} onChange={set('executiveLevel')} />
           </Field>
         </section>
       )}

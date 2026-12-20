@@ -78,7 +78,7 @@ export function PatientsTab({ onPicked, onVisit }: { onPicked: () => void; onVis
                 <button
                   className="button danger"
                   onClick={() => {
-                    if (window.confirm(`Remove ${p.nickname || 'this patient'} from this device? Their settings are deleted. Their saved practice data stays until you delete it in the Data tab.`))
+                    if (window.confirm(`Remove ${p.nickname || 'this patient'} from this device? Their settings and any photos of people they know are deleted. Their saved practice data stays until you delete it in the Data tab.`))
                       removePatient(p.id);
                   }}
                 >

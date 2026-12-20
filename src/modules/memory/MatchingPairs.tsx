@@ -4,6 +4,7 @@ import { TaskPage } from '../../hub/Drill';
 import { logChoice } from '../../lib/log';
 import { shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
+import type { Level } from '../../hub/types';
 
 interface Card {
   key: number;
@@ -11,7 +12,7 @@ interface Card {
   emoji: string;
 }
 
-const PAIRS = { 1: 3, 2: 6, 3: 8 } as const;
+const PAIRS: Record<Level, number> = { 1: 3, 2: 6, 3: 8, 4: 12 };
 
 function deal(pairs: number): Card[] {
   const picks = shuffle(PICTURES.filter((p) => p.level <= 2)).slice(0, pairs);

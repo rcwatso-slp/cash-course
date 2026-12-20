@@ -21,7 +21,7 @@ describe('Can I afford it?', () => {
   it('has a big pool of real items', () => {
     expect(BUYABLE.length).toBeGreaterThan(100);
   });
-  it.each([1, 2, 3, 4] as const)('level %i answers are right', (level) => {
+  it.each([1, 2, 3, 4, 5] as const)('level %i answers are right', (level) => {
     for (let i = 0; i < 300; i++) {
       const p = makeAffordProblem(level);
       const cost = p.items.reduce((t, x) => t + x.price, 0);
@@ -30,6 +30,7 @@ describe('Can I afford it?', () => {
       expect(p.have).toBeGreaterThan(0);
       if (level === 1) expect(p.have % 100 + p.cost % 100).toBe(0);
       if (level === 4) expect(p.items).toHaveLength(2);
+      if (level === 5) expect(p.items).toHaveLength(3);
     }
   });
 });
@@ -52,7 +53,7 @@ describe('delivery', () => {
 });
 
 describe('bank', () => {
-  it.each([1, 2, 3, 4] as const)('level %i keeps the ledger consistent', (level) => {
+  it.each([1, 2, 3, 4, 5] as const)('level %i keeps the ledger consistent', (level) => {
     let balance = startingBalance(level);
     for (let i = 0; i < 500; i++) {
       const tx = nextTransaction(balance, level);

@@ -61,7 +61,7 @@ export function makeWorksheet(opts: WorksheetOptions, level: PriceLevel, changeL
           const p = makeAffordProblem(level);
           const what = p.items.map((i) => `${i.name} (${m(i.price)})`).join(' and ');
           return {
-            text: `You have ${m(p.have)}. You want ${what}. Can you buy ${p.items.length > 1 ? 'both' : 'it'}?`,
+            text: `You have ${m(p.have)}. You want ${what}. Can you buy ${p.items.length > 2 ? 'all of them' : p.items.length > 1 ? 'both' : 'it'}?`,
             blank: 'Yes  /  No        Left over or need: $__________',
             answer: p.canBuy ? `Yes, ${m(p.have - p.cost)} left` : `No, need ${m(p.cost - p.have)} more`,
           };
@@ -91,7 +91,7 @@ export function makeWorksheet(opts: WorksheetOptions, level: PriceLevel, changeL
             ? [{ name: it.name, cents: levelPrice(it.price, level) }]
             : [],
       );
-      const perOrder = level <= 1 ? 2 : level === 2 ? 3 : randInt(3, 4);
+      const perOrder = level <= 1 ? 2 : level === 2 ? 3 : level === 5 ? randInt(5, 6) : randInt(3, 4);
       return {
         title: `${restaurant.name} Menu Math`,
         instructions: 'Find each item on the menu. Add up the prices and write the total.',

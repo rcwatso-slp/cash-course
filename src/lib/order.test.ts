@@ -76,7 +76,7 @@ describe('order cards', () => {
   it('every restaurant can make tasks that its own lines can match', () => {
     for (const r of RESTAURANTS) {
       for (let i = 0; i < 50; i++) {
-        const level = ((i % 4) + 1) as 1 | 2 | 3 | 4;
+        const level = ((i % 5) + 1) as 1 | 2 | 3 | 4 | 5;
         const task = makeTask(r.menu, level);
         expect(task.length).toBeGreaterThanOrEqual(2);
         expect(new Set(task.map((t) => t.key)).size).toBe(task.length);

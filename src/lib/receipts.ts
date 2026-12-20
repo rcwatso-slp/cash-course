@@ -51,13 +51,14 @@ const KINDS: Record<PriceLevel, ReceiptAsk['kind'][]> = {
   2: ['itemPrice', 'total', 'count', 'tax', 'change'],
   3: ['tax', 'change', 'count', 'check', 'check'],
   4: ['change', 'check', 'check', 'check'],
+  5: ['change', 'check', 'check', 'check', 'check'],
 };
 
 export function makeReceiptProblem(level: PriceLevel, taxRate: number): ReceiptProblem {
   const place = pick(PLACES.filter((pl) => pl.items.length >= 5));
   const bought: Bought[] = shuffle(place.items)
-    .slice(0, randInt(3, 5))
-    .map((it) => ({ ...it, price: levelPrice(it.price, level <= 1 ? 1 : 3), qty: level >= 3 && chance(0.25) ? 2 : 1 }));
+    .slice(0, level === 5 ? randInt(6, 8) : randInt(3, 5))
+    .map((it) => ({ ...it, price: levelPrice(it.price, level <= 1 ? 1 : 3), qty: level >= 3 && chance(0.25) ? (level === 5 ? randInt(2, 3) : 2) : 1 }));
   const kind = pick(KINDS[level]);
 
   let lines = bought.map((b) => ({ name: b.name, qty: b.qty, price: b.price }));
@@ -77,7 +78,7 @@ export function makeReceiptProblem(level: PriceLevel, taxRate: number): ReceiptP
   const realSubtotal = sum(lines.map((l) => l.price * l.qty));
   let subtotal = realSubtotal;
   if (mistake === 'subtotal') {
-    const off = pick([100, 10, 1000]);
+    const off = pick(level === 5 ? [100, 10, 50] : [100, 10, 1000]);
     subtotal = realSubtotal + off;
     problem = `The items add up to ${formatMoney(realSubtotal)}, but the receipt says the subtotal is ${formatMoney(subtotal)}. That's ${formatMoney(off)} too much.`;
   }

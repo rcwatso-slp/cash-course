@@ -3,7 +3,7 @@ import { RESTAURANTS } from '../data/restaurants';
 import { STORES } from '../data/stores';
 import { calcTax, type Cents } from './money';
 import { levelPrice, type PriceLevel } from './problems';
-import { chance, pick, randInt } from './random';
+import { chance, pick, randInt, shuffle } from './random';
 
 /** The clinician's budget setting: a fixed amount, or -1 for a random $10–$30 each order. */
 export function pickBudget(setting: Cents): Cents {
@@ -39,6 +39,7 @@ export interface AffordProblem {
 /**
  * L1: whole dollars, clearly more or less.  L2: whole-dollar budget, prices with cents, closer.
  * L3: budgets with cents ($12.50), within a dollar.  L4: two things at once.
+ * L5: three things, a budget with cents, and a close call.
  */
 export function makeAffordProblem(level: PriceLevel, pool: ThingToBuy[] = BUYABLE): AffordProblem {
   if (level === 4) {
@@ -47,6 +48,14 @@ export function makeAffordProblem(level: PriceLevel, pool: ThingToBuy[] = BUYABL
     const cost = a.price + b.price;
     const have = Math.max(500, Math.round((cost + randInt(-200, 200)) / 100) * 100);
     return { have, items: [a, b], cost, canBuy: cost <= have };
+  }
+
+  if (level === 5) {
+    const items = shuffle(pool.filter((t) => t.price >= 400 && t.price <= 4500)).slice(0, 3);
+    const cost = items.reduce((t, i) => t + i.price, 0);
+    // Close enough that rounding to the nearest dollar is not always safe.
+    const have = chance(0.08) ? cost : Math.max(500, Math.round((cost + randInt(-250, 250)) / 5) * 5);
+    return { have, items, cost, canBuy: cost <= have };
   }
 
   const wholeDollars = level === 1;

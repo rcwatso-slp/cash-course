@@ -1,4 +1,5 @@
 // Original content for What Am I?, Word Links and Category Builder.
+import type { Level } from '../../hub/types';
 
 export interface Riddle {
   clues: string[];
@@ -6,7 +7,7 @@ export interface Riddle {
   also?: string[];
   /** Wrong choices for the "choose" response mode. */
   foils: string[];
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export const RIDDLES: Riddle[] = [
@@ -58,6 +59,19 @@ export const RIDDLES: Riddle[] = [
   { clues: ['I am a big event when two people get married.', 'There is often cake and dancing.'], answer: 'wedding', foils: ['graduation', 'birthday', 'funeral'], level: 3 },
   { clues: ['I measure how hot or cold it is outside.', 'You read me in degrees.'], answer: 'temperature', also: ['thermometer'], foils: ['weather', 'forecast', 'humidity'], level: 3 },
   { clues: ['I am a person who is learning to drive.', 'I need a permit before a license.'], answer: 'student driver', also: ['new driver', 'learner'], foils: ['passenger', 'mechanic', 'pilot'], level: 3 },
+  // Level 4: abstract ideas and less direct clues
+  { clues: ['I come back to you when you shout in a canyon.', 'I only repeat what you say.'], answer: 'echo', foils: ['whisper', 'shadow', 'answer'], level: 4 },
+  { clues: ['I follow you on a sunny day.', 'I am longest in the early morning and evening.'], answer: 'shadow', foils: ['echo', 'footprint', 'reflection'], level: 4 },
+  { clues: ['I am your word that you will do something.', 'People are hurt when you break me.'], answer: 'promise', also: ['vow', 'oath'], foils: ['secret', 'excuse', 'wish'], level: 4 },
+  { clues: ['I am the last day you can turn something in.', 'Miss me and you may pay a late fee.'], answer: 'deadline', also: ['due date'], foils: ['calendar', 'delay', 'holiday'], level: 4 },
+  { clues: ['You pay for me every month and hope you never need me.', 'I help after an accident or a fire.'], answer: 'insurance', foils: ['savings', 'rent', 'taxes'], level: 4 },
+  { clues: ['You do me every day without thinking.', 'The bad ones are hard to break.'], answer: 'habit', also: ['habits', 'routine'], foils: ['hobby', 'chore', 'dream'], level: 4 },
+  { clues: ['I am talk about other people that may not be true.', 'I spread quickly.'], answer: 'gossip', also: ['rumor', 'rumors'], foils: ['news', 'advice', 'praise'], level: 4 },
+  { clues: ['I am a plan for how to spend your money.', 'I help you not run out before payday.'], answer: 'budget', foils: ['receipt', 'salary', 'loan'], level: 4 },
+  { clues: ['I know two languages.', 'I help people understand each other.'], answer: 'interpreter', also: ['translator'], foils: ['reporter', 'teacher', 'dictionary'], level: 4 },
+  { clues: ['I am given to soldiers for courage.', 'I hang from a ribbon.'], answer: 'medal', also: ['medals'], foils: ['trophy', 'uniform', 'necklace'], level: 4 },
+  { clues: ['I am a feeling of missing a place or time long ago.', 'An old song can bring me on.'], answer: 'nostalgia', also: ['homesick', 'homesickness'], foils: ['jealousy', 'boredom', 'curiosity'], level: 4 },
+  { clues: ['I was written to be opened after someone dies.', 'I say who gets the house.'], answer: 'will', also: ['last will', 'a will'], foils: ['lease', 'diary', 'invoice'], level: 4 },
 ];
 
 export type LinkType = 'same' | 'opposite' | 'goes';
@@ -67,7 +81,7 @@ export interface WordLink {
   word: string;
   answer: string;
   foils: string[];
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export const LINK_PROMPTS: Record<LinkType, (w: string) => string> = {
@@ -116,6 +130,18 @@ export const WORD_LINKS: WordLink[] = [
   { type: 'goes', word: 'landlord', answer: 'tenant', foils: ['neighbor', 'banker', 'owner'], level: 3 },
   { type: 'goes', word: 'question', answer: 'answer', foils: ['problem', 'story', 'number'], level: 3 },
   { type: 'goes', word: 'thunder', answer: 'lightning', foils: ['snow', 'rainbow', 'wind'], level: 3 },
+  { type: 'opposite', word: 'temporary', answer: 'permanent', foils: ['brief', 'modern', 'recent'], level: 4 },
+  { type: 'opposite', word: 'optimistic', answer: 'pessimistic', foils: ['hopeful', 'realistic', 'nervous'], level: 4 },
+  { type: 'opposite', word: 'scarce', answer: 'plentiful', foils: ['rare', 'expensive', 'frightened'], level: 4 },
+  { type: 'opposite', word: 'criticize', answer: 'praise', foils: ['judge', 'argue', 'correct'], level: 4 },
+  { type: 'same', word: 'reluctant', answer: 'unwilling', foils: ['eager', 'related', 'lazy'], level: 4 },
+  { type: 'same', word: 'commence', answer: 'begin', foils: ['finish', 'comment', 'continue'], level: 4 },
+  { type: 'same', word: 'frugal', answer: 'thrifty', foils: ['wasteful', 'fragile', 'wealthy'], level: 4 },
+  { type: 'same', word: 'conceal', answer: 'hide', foils: ['reveal', 'cancel', 'seal'], level: 4 },
+  { type: 'goes', word: 'verdict', answer: 'jury', foils: ['choir', 'audience', 'crew'], level: 4 },
+  { type: 'goes', word: 'orchestra', answer: 'conductor', foils: ['umpire', 'mayor', 'editor'], level: 4 },
+  { type: 'goes', word: 'diagnosis', answer: 'doctor', foils: ['lawyer', 'banker', 'mechanic'], level: 4 },
+  { type: 'goes', word: 'harvest', answer: 'crops', foils: ['coins', 'votes', 'bricks'], level: 4 },
 ];
 
 export interface CategoryItem {
@@ -124,7 +150,7 @@ export interface CategoryItem {
   given: string[];
   answer: string;
   foils: string[];
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export const CATEGORY_ITEMS: CategoryItem[] = [
@@ -161,4 +187,15 @@ export const CATEGORY_ITEMS: CategoryItem[] = [
   { kind: 'fits', given: ['things you find at a bank'], answer: 'teller', foils: ['stethoscope', 'oven', 'pool'], level: 3 },
   { kind: 'fits', given: ['feelings'], answer: 'lonely', foils: ['purple', 'heavy', 'square'], level: 3 },
   { kind: 'fits', given: ['things with wheels'], answer: 'wheelchair', foils: ['sofa', 'ladder', 'canoe'], level: 3 },
+  { kind: 'name', given: ['violet', 'indigo', 'crimson', 'turquoise'], answer: 'colors', foils: ['gems', 'fabrics', 'flavors'], level: 4 },
+  { kind: 'name', given: ['honesty', 'patience', 'loyalty', 'courage'], answer: 'good qualities', foils: ['emotions', 'skills', 'bad habits'], level: 4 },
+  { kind: 'name', given: ['rent', 'electric bill', 'groceries', 'car payment'], answer: 'monthly expenses', foils: ['sources of income', 'savings', 'debts you are owed'], level: 4 },
+  { kind: 'name', given: ['lungs', 'liver', 'kidneys', 'stomach'], answer: 'internal organs', foils: ['bones', 'muscles', 'illnesses'], level: 4 },
+  { kind: 'name', given: ['sonnet', 'limerick', 'haiku', 'ballad'], answer: 'kinds of poems', foils: ['kinds of dances', 'kinds of novels', 'kinds of instruments'], level: 4 },
+  { kind: 'name', given: ['cough', 'fever', 'rash', 'dizziness'], answer: 'symptoms', foils: ['treatments', 'medicines', 'doctors'], level: 4 },
+  { kind: 'fits', given: ['things you can break without touching'], answer: 'a promise', foils: ['a plate', 'a window', 'a pencil'], level: 4 },
+  { kind: 'fits', given: ['things that expire'], answer: 'a passport', foils: ['a hammer', 'a river', 'a brick'], level: 4 },
+  { kind: 'fits', given: ['legal documents'], answer: 'a lease', foils: ['a recipe', 'a menu', 'a greeting card'], level: 4 },
+  { kind: 'fits', given: ['things you can save but not hold'], answer: 'time', foils: ['coins', 'stamps', 'leftovers'], level: 4 },
+  { kind: 'fits', given: ['ways to disagree politely'], answer: '“I see it differently”', foils: ['“You’re wrong”', '“That’s silly”', '“Be quiet”'], level: 4 },
 ];

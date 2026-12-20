@@ -4,8 +4,8 @@ export type AreaId = 'money' | 'memory' | 'language' | 'speech' | 'swallow' | 'r
 
 export const ALL_AREAS: AreaId[] = ['memory', 'language', 'speech', 'swallow', 'reasoning', 'executive', 'money'];
 
-/** 1 = easier, 2 = middle, 3 = harder. */
-export type Level = 1 | 2 | 3;
+/** 1 = easier, 2 = middle, 3 = harder, 4 = hardest. */
+export type Level = 1 | 2 | 3 | 4;
 
 /** How the patient answers language and memory items. */
 export type ResponseMode = 'spoken' | 'choose' | 'typed';

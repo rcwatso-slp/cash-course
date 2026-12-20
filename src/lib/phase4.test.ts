@@ -5,7 +5,7 @@ import { sum } from './money';
 import { makeReceiptProblem } from './receipts';
 
 describe('better deal', () => {
-  it.each([1, 2, 3, 4] as const)('level %i: the better deal really costs less', (level) => {
+  it.each([1, 2, 3, 4, 5] as const)('level %i: the better deal really costs less', (level) => {
     for (let i = 0; i < 400; i++) {
       const p = makeDealProblem(level);
       const [a, b] = p.options;
@@ -24,7 +24,7 @@ describe('better deal', () => {
 });
 
 describe('receipts', () => {
-  it.each([1, 2, 3, 4] as const)('level %i: receipt math and answers line up', (level) => {
+  it.each([1, 2, 3, 4, 5] as const)('level %i: receipt math and answers line up', (level) => {
     for (let i = 0; i < 400; i++) {
       const { receipt: r, ask } = makeReceiptProblem(level, 7.25);
       expect(r.total).toBe(r.subtotal + r.tax);

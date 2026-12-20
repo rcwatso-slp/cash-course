@@ -3,6 +3,7 @@ import { Question } from '../../components/Question';
 import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { pick, randInt, shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
+import type { Level } from '../../hub/types';
 
 export type Shape = 'circle' | 'square' | 'triangle' | 'star';
 export type Color = 'red' | 'blue' | 'green';
@@ -18,7 +19,7 @@ export interface ReadDo {
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star'];
 const COLORS: Color[] = ['red', 'blue', 'green'];
 const SYMBOL: Record<Shape, string> = { circle: '●', square: '■', triangle: '▲', star: '★' };
-const SIZE = { 1: 8, 2: 10, 3: 12 } as const;
+const SIZE: Record<Level, number> = { 1: 8, 2: 10, 3: 12, 4: 16 };
 
 function makeBoard(n: number): Piece[] {
   const pieces: Piece[] = [];
@@ -34,7 +35,7 @@ const plural = (s: Shape) => `${s}s`;
 
 type Rule = { text: string; test: (p: Piece, board: Piece[]) => boolean };
 
-function rules(level: 1 | 2 | 3, board: Piece[]): Rule[] {
+function rules(level: Level, board: Piece[]): Rule[] {
   const shape = pick(SHAPES);
   const color = pick(COLORS);
   const [c2, s2] = [pick(COLORS.filter((c) => c !== color)), pick(SHAPES.filter((s) => s !== shape))];
@@ -55,6 +56,29 @@ function rules(level: 1 | 2 | 3, board: Piece[]): Rule[] {
       { text: `Tap the shapes that are not ${plural(shape)}.`, test: (p) => isShape(p) && p.shape !== shape },
       { text: `Tap every number smaller than ${k}.`, test: (p) => isNum(p) && p.value < k },
     ];
+  if (level === 4) {
+    const nums = board.filter(isNum).map((p) => p.value);
+    const [small, big] = [Math.min(...nums), Math.max(...nums)];
+    const keep = pick(nums);
+    const inColor = board.filter((p) => isShape(p) && p.color === color).length;
+    const inC2 = board.filter((p) => isShape(p) && p.color === c2).length;
+    return [
+      {
+        text: `Tap every odd number bigger than ${k}, and every ${color} shape that is not a ${shape}.`,
+        test: (p) => (isNum(p) && p.value % 2 === 1 && p.value > k) || (isShape(p) && p.color === color && p.shape !== shape),
+      },
+      { text: `If the biggest number is even, tap every ${shape}. If it is odd, tap every ${s2}.`, test: (p) => isShape(p) && p.shape === (big % 2 === 0 ? shape : s2) },
+      {
+        text: `Tap the smallest number, the biggest number, and every ${color} ${shape}.`,
+        test: (p) => (isNum(p) && (p.value === small || p.value === big)) || (isShape(p) && p.color === color && p.shape === shape),
+      },
+      { text: `Tap all the numbers except the ${keep}, and then all the ${color} ${plural(shape)}.`, test: (p) => (isNum(p) && p.value !== keep) || (isShape(p) && p.color === color && p.shape === shape) },
+      {
+        text: `If there are more ${color} shapes than ${c2} shapes, tap every number smaller than ${k}. If not, tap every number bigger than ${k}.`,
+        test: (p) => isNum(p) && (inColor > inC2 ? p.value < k : p.value > k),
+      },
+    ];
+  }
   const circles = board.filter((p) => isShape(p) && p.shape === shape).length;
   const squares = board.filter((p) => isShape(p) && p.shape === s2).length;
   return [
@@ -69,7 +93,7 @@ function rules(level: 1 | 2 | 3, board: Piece[]): Rule[] {
 }
 
 /** A direction whose answer is at least one piece and not every piece. */
-export function makeReadDo(level: 1 | 2 | 3): ReadDo {
+export function makeReadDo(level: Level): ReadDo {
   for (let tries = 0; tries < 200; tries++) {
     const board = makeBoard(SIZE[level]);
     const rule = pick(rules(level, board));

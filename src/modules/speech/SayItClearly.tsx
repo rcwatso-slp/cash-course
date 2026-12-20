@@ -37,7 +37,7 @@ export default function SayItClearly() {
       nickname: settings.nickname,
       module: 'say-it-clearly',
       skill: 'clarity',
-      level: ['Words', 'Phrases', 'Sentences'][level - 1],
+      level: ['Words', 'Phrases', 'Sentences', 'Long sentences'][level - 1],
       question: set.item,
       answer: r.label.replace(/^[✓~✗] /, ''),
       correct: r.correct,
@@ -51,7 +51,7 @@ export default function SayItClearly() {
   return (
     <TaskPage id="say-it-clearly" intro="Say it slowly. Open your mouth wide and make every sound clear.">
       {!settings.micOn && <MicOffNote />}
-      <SetFrame set={set} noun={['words', 'phrases', 'sentences'][level - 1]} bank={{ items: CLEAR_SPEECH[level], task: 'say-it-clearly' }}>
+      <SetFrame set={set} noun={['words', 'phrases', 'sentences', 'sentences'][level - 1]} bank={{ items: CLEAR_SPEECH[level], task: 'say-it-clearly' }}>
         <div className="question">
           <div className="q-prompt">
             <p className="q-text say-big">“{set.item}”</p>

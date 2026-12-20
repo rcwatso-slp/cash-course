@@ -1,3 +1,4 @@
+import type { Level } from '../hub/types';
 import { describe, expect, it } from 'vitest';
 import { cell, expectedBox, firstWrongStep, makePillTask, makeScanGrid, scanResult, trailSequence, wrongCells, type Med } from './executive';
 import { DEFAULT_SETTINGS, OLD_SETTINGS_KEY, PIN_KEY, PROFILES_KEY, loadStore, type ProfileStore } from './settings';
@@ -145,7 +146,7 @@ describe('pill organizer', () => {
   });
 
   it('makes tasks with the right number of medicines and an AM/PM box', () => {
-    for (const level of [1, 2, 3] as const) {
+    for (const level of [1, 2, 3, 4] as const) {
       const t = makePillTask(level);
       expect(t.meds).toHaveLength(level);
       expect(t.slots).toContain('morning');
@@ -177,10 +178,11 @@ describe('switch it up', () => {
 
 describe('follow directions', () => {
   it('only asks for pictures that are on the board', () => {
-    const board = PICTURES.slice(0, 8);
-    for (let i = 0; i < 200; i++) {
-      const level = ((i % 3) + 1) as 1 | 2 | 3;
-      const d = makeDirection(board.slice(0, level === 1 ? 4 : level === 2 ? 6 : 8), level);
+    const board = PICTURES.slice(0, 12);
+    for (let i = 0; i < 400; i++) {
+      const level = ((i % 4) + 1) as Level;
+      const d = makeDirection(board.slice(0, { 1: 4, 2: 6, 3: 8, 4: 12 }[level]), level);
+      expect(new Set(d.sequence).size).toBe(d.sequence.length);
       expect(d.sequence.length).toBeGreaterThan(0);
       for (const w of d.sequence) expect(board.some((p) => p.word === w)).toBe(true);
     }
@@ -203,7 +205,7 @@ describe('content', () => {
   });
   it('has items at every level', () => {
     for (const list of [YES_NO, SENTENCES, ODD_ONE_OUT, ANALOGIES, SAFETY, INFERENCE, WHATS_WRONG, STORIES])
-      for (const level of [1, 2, 3]) expect(list.some((x) => x.level === level)).toBe(true);
+      for (const level of [1, 2, 3, 4]) expect(list.some((x) => x.level === level)).toBe(true);
   });
   it('has the odd one out first when the reason names it', () => {
     // The first option is the answer. If the reason says "A dollar is…" or "Tuesday is…",
@@ -276,7 +278,7 @@ describe('question bank', () => {
 
   it('has a full set of questions at every level for reasoning tasks', () => {
     for (const list of [ODD_ONE_OUT, ANALOGIES, SAFETY, INFERENCE, WHATS_WRONG])
-      for (const level of [1, 2, 3]) expect(list.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(10);
-    for (const level of [1, 2, 3]) expect(SAFETY.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(20);
+      for (const level of [1, 2, 3, 4]) expect(list.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(10);
+    for (const level of [1, 2, 3, 4]) expect(SAFETY.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(20);
   });
 });

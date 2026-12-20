@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Question } from '../components/Question';
 import { SetFrame, TaskPage, useSet } from '../hub/Drill';
 import { choiceHelps, makeOptions } from '../hub/helps';
+import type { Level } from '../hub/types';
 import { checkWords } from '../lib/checkbook';
 import { formatMoney, sum, type Cents } from '../lib/money';
 import { pick, randInt, shuffle } from '../lib/random';
@@ -27,22 +28,23 @@ function checkOptions(amount: Cents) {
 
 type Tx = { what: string; amount: Cents; kind: 'payment' | 'deposit' };
 
-function makeItem(mode: Mode, level: 1 | 2 | 3) {
+function makeItem(mode: Mode, level: Level) {
   if (mode === 'check') {
-    const amount = level === 1 ? randInt(10, 99) * 100 + pick([0, 50]) : level === 2 ? cents(10, 99) : cents(100, 2500);
+    const amount = level === 1 ? randInt(10, 99) * 100 + pick([0, 50]) : level === 2 ? cents(10, 99) : level === 3 ? cents(100, 2500) : cents(1001, 19999);
     return { mode, payee: pick(PAYEES), amount, ...checkOptions(amount) };
   }
   if (mode === 'deposit') {
     const cash = level === 1 ? randInt(1, 5) * 2000 : cents(20, 150);
     const checks = Array.from({ length: level }, () => cents(15, 400));
-    const cashBack = level === 3 ? randInt(2, 6) * 1000 : 0;
+    const cashBack = level === 4 ? cents(15, 90) : level === 3 ? randInt(2, 6) * 1000 : 0;
     return { mode, cash, checks, cashBack, total: cash + sum(checks), net: cash + sum(checks) - cashBack };
   }
-  const start = cents(200, 900);
-  const count = level + 1;
+  // At level 4 the start is high enough that seven entries can never go below zero.
+  const start = level === 4 ? cents(900, 2400) : cents(200, 900);
+  const count = level === 4 ? 7 : level + 1;
   const payments = shuffle(['Groceries', 'Electric bill', 'Gas', 'Pharmacy', 'Phone bill', 'Rent share', 'Restaurant']);
   const deposits = shuffle(['Paycheck', 'Birthday check', 'Refund']);
-  const nDeposits = level > 1 ? 1 : 0;
+  const nDeposits = level === 4 ? 2 : level > 1 ? 1 : 0;
   const txs: Tx[] = shuffle([
     ...payments.slice(0, count - nDeposits).map((what): Tx => ({ what, amount: cents(8, 120), kind: 'payment' })),
     ...deposits.slice(0, nDeposits).map((what): Tx => ({ what, amount: cents(25, 400), kind: 'deposit' })),
@@ -61,8 +63,8 @@ const MODES: { id: Mode; label: string }[] = [
 
 export default function Checkbook() {
   const { settings } = useSettings();
-  // Uses the Money "price difficulty" setting: whole dollars → cents → bigger amounts.
-  const level: 1 | 2 | 3 = settings.priceLevel <= 2 ? 1 : settings.priceLevel === 3 ? 2 : 3;
+  // Uses the Money "price difficulty" setting: whole dollars → cents → bigger amounts → thousands and more entries.
+  const level: Level = settings.priceLevel <= 2 ? 1 : ((settings.priceLevel - 1) as Level);
   const [mode, setMode] = useState<Mode>('check');
   const set = useSet(() => makeItem(mode, level));
   const item = set.item;

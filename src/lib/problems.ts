@@ -1,14 +1,15 @@
 import { breakdown, formatMoney, nextDollar, sum, type Cents } from './money';
 import { chance, pick, randInt } from './random';
 
-export type PriceLevel = 1 | 2 | 3 | 4;
-export type ChangeLevel = 1 | 2 | 3 | 4;
+export type PriceLevel = 1 | 2 | 3 | 4 | 5;
+export type ChangeLevel = 1 | 2 | 3 | 4 | 5;
 
 export const PRICE_LEVELS: Record<PriceLevel, { label: string; maxItems: number }> = {
   1: { label: 'Level 1: whole dollars, up to 2 items', maxItems: 2 },
   2: { label: 'Level 2: quarters ($3.50, $2.25), up to 3 items', maxItems: 3 },
   3: { label: 'Level 3: any cents, up to 4 items', maxItems: 4 },
   4: { label: 'Level 4: any cents, up to 6 items', maxItems: 6 },
+  5: { label: 'Level 5: any cents, up to 8 items, bigger totals', maxItems: 8 },
 };
 
 export const CHANGE_LEVELS: Record<ChangeLevel, string> = {
@@ -16,6 +17,7 @@ export const CHANGE_LEVELS: Record<ChangeLevel, string> = {
   2: 'C2: whole-dollar price, pay with $20 ($13 with $20)',
   3: 'C3: cents price, pay with the next dollar up ($7.39 with $8)',
   4: 'C4: cents price, pay with $10 or $20 ($7.39 with $20)',
+  5: 'C5: bigger cents price, pay with $50 or $100 ($63.87 with $100)',
 };
 
 /** Simplify a real menu price to match the difficulty level. */
@@ -64,6 +66,10 @@ export function makeChangeProblem(level: ChangeLevel): ChangeProblem {
     case 4: {
       const price = centsPrice(1, 19);
       return { price, paid: price < 1000 && chance(0.5) ? 1000 : 2000 };
+    }
+    case 5: {
+      const price = centsPrice(11, 98);
+      return { price, paid: price < 5000 && chance(0.6) ? 5000 : 10000 };
     }
   }
 }
@@ -139,7 +145,7 @@ export interface CashierChange {
   result: CashierResult;
 }
 
-const SMALLER: Record<number, Cents> = { 2000: 1000, 1000: 500, 500: 100, 25: 10, 10: 5, 5: 1 };
+const SMALLER: Record<number, Cents> = { 5000: 2000, 2000: 1000, 1000: 500, 500: 100, 25: 10, 10: 5, 5: 1 };
 
 /** The change a cashier hands back. Sometimes it's wrong, the way real mistakes happen. */
 export function cashierGives(change: Cents, errorRate: number): CashierChange {

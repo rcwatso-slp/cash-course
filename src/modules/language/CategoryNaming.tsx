@@ -14,7 +14,7 @@ export default function CategoryNaming() {
   const draw = useDeck(items, 'category-naming');
   const [cat, setCat] = useState(draw);
   const [seconds, setSeconds] = useState(60);
-  const [goal, setGoal] = useState(settings.languageLevel === 1 ? 5 : 10);
+  const [goal, setGoal] = useState(settings.languageLevel === 1 ? 5 : settings.languageLevel === 4 ? 15 : 10);
   const [phase, setPhase] = useState<Phase>('ready');
   const [count, setCount] = useState(0);
   const [endAt, setEndAt] = useState(0);

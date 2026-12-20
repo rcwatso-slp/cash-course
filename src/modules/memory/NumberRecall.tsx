@@ -5,6 +5,7 @@ import { SetDone, SetProgress } from '../../components/SetDone';
 import { TaskPage } from '../../hub/Drill';
 import { randInt } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
+import type { Level } from '../../hub/types';
 
 export interface NumberItem {
   label: string;
@@ -22,17 +23,20 @@ export function makeNumber(span: number): NumberItem {
   if (span === 5) return { label: 'The ZIP code is', digits: d, shown: d };
   if (span === 6) return { label: 'Your order number is', digits: d, shown: `${d.slice(0, 3)} ${d.slice(3)}` };
   if (span === 7) return { label: 'The phone number is', digits: d, shown: `${d.slice(0, 3)}-${d.slice(3)}` };
-  return { label: 'The phone number is', digits: d, shown: `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` };
+  if (span === 10) return { label: 'The phone number is', digits: d, shown: `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` };
+  // 8, 9, 11 or 12 digits: groups of three or four.
+  const group = span % 4 === 0 ? 4 : 3;
+  return { label: 'Your account number is', digits: d, shown: d.match(new RegExp(`.{1,${group}}`, 'g'))!.join(' ') };
 }
 
 /** Span goes up after a right answer on your own, down after two misses in a row. */
 export function nextSpan(span: number, independent: boolean, missesInARow: number): number {
-  if (independent) return Math.min(span + 1, 10);
+  if (independent) return Math.min(span + 1, 12);
   if (missesInARow >= 2) return Math.max(span - 1, 2);
   return span;
 }
 
-const START_SPAN = { 1: 3, 2: 5, 3: 7 } as const;
+const START_SPAN: Record<Level, number> = { 1: 3, 2: 5, 3: 7, 4: 9 };
 
 export default function NumberRecall() {
   const { settings } = useSettings();

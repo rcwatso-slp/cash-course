@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Question } from '../../components/Question';
-import { picturesUpTo, PICTURES, type PictureWord } from '../../data/hub/pictures';
+import { foilPool, picturesUpTo, type PictureWord } from '../../data/hub/pictures';
 import { SetFrame, TaskPage, useDeck, useSet } from '../../hub/Drill';
 import { choiceHelps, makeOptions } from '../../hub/helps';
 import { shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
 import { speak } from '../../lib/speech';
 
-/** Level 1: unrelated pictures. Level 2: same category. Level 3: same first letter, then same category. */
+/** Level 1: unrelated pictures. Level 2: same category. Levels 3 and 4: same first letter, then same category. */
 export function pointFoils(target: PictureWord, n: number, level: number): PictureWord[] {
-  const others = PICTURES.filter((p) => p.word !== target.word && p.emoji !== target.emoji);
+  const others = foilPool(target);
   const sameCat = shuffle(others.filter((p) => p.category === target.category));
   const diffCat = shuffle(others.filter((p) => p.category !== target.category));
   if (level === 1) return diffCat.slice(0, n);

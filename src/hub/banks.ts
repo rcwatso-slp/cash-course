@@ -4,7 +4,7 @@ import { FLUENCY_CATEGORIES, SENTENCES, YES_NO } from '../data/hub/language';
 import { PICTURES, picturesUpTo } from '../data/hub/pictures';
 import { ANALOGIES, INFERENCE, ODD_ONE_OUT, SAFETY, WHATS_WRONG, type ReasonItem } from '../data/hub/reasoning';
 import { SEQUENCES, sequencesFor } from '../data/hub/sequences';
-import { CLEAR_SPEECH, LOUD_PHRASES, PACING } from '../data/hub/speech';
+import { CLEAR_SPEECH, LOUD_PHRASES, LOUD_SENTENCES, PACING } from '../data/hub/speech';
 import { STORIES } from '../data/hub/stories';
 import { WRAP_ITEMS, WRAP_STEPS_QUIZ } from '../data/hub/wrap';
 import { CATEGORY_ITEMS, RIDDLES, WORD_LINKS } from '../data/hub/wordfinding';
@@ -51,7 +51,7 @@ export function banksFor(s: Settings): Bank[] {
     { task: 'word-links', area: 'language', current: atLevel(WORD_LINKS, s.languageLevel), all: WORD_LINKS },
     { task: 'category-builder', area: 'language', current: atLevel(CATEGORY_ITEMS, s.languageLevel), all: CATEGORY_ITEMS },
     { task: 'category-naming', area: 'language', current: atLevel(FLUENCY_CATEGORIES, s.languageLevel), all: FLUENCY_CATEGORIES },
-    { task: 'loud-clear', area: 'speech', current: LOUD_PHRASES, all: LOUD_PHRASES },
+    { task: 'loud-clear', area: 'speech', current: s.speechLevel === 4 ? LOUD_SENTENCES : LOUD_PHRASES, all: [...LOUD_PHRASES, ...LOUD_SENTENCES] },
     { task: 'say-it-clearly', area: 'speech', current: CLEAR_SPEECH[s.speechLevel], all: Object.values(CLEAR_SPEECH).flat() },
     { task: 'pacing-board', area: 'speech', current: PACING[s.speechLevel], all: Object.values(PACING).flat() },
     { task: 'swallow-strategies', area: 'swallow', current: swallowQuestions(s.strategies), all: swallowQuestions(s.strategies) },

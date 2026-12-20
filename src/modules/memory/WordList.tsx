@@ -14,31 +14,36 @@ type Phase = 'study' | 'delay' | 'free' | 'cued' | 'recog' | 'results';
 /** The last list, kept for delayed recall while the app stays open. */
 let lastList: { words: PictureWord[]; at: number } | null = null;
 
-export function makeWordList(n: number): PictureWord[] {
+export function makeWordList(n: number, hard = false): PictureWord[] {
   // Mix of categories, no repeated category until needed, so each word gets its own category cue.
   const byCat = shuffle([...new Set(PICTURES.map((p) => p.category))]);
   const out: PictureWord[] = [];
   let i = 0;
   while (out.length < n && i < 200) {
     const cat = byCat[i % byCat.length];
-    const choices = PICTURES.filter((p) => p.category === cat && p.level <= 2 && !out.includes(p));
+    const choices = PICTURES.filter((p) => p.category === cat && (hard ? p.level >= 2 : p.level <= 2) && !out.includes(p));
     if (choices.length) out.push(pick(choices));
     i++;
   }
   return out;
 }
 
-export function makeFoils(words: PictureWord[], n: number): PictureWord[] {
+export function makeFoils(words: PictureWord[], n: number, hard = false): PictureWord[] {
   const cats = new Set(words.map((w) => w.category));
-  const same = shuffle(PICTURES.filter((p) => cats.has(p.category) && !words.includes(p) && p.level <= 2));
-  const other = shuffle(PICTURES.filter((p) => !words.includes(p) && !same.includes(p)));
+  const same = shuffle(PICTURES.filter((p) => cats.has(p.category) && !words.includes(p) && (hard || p.level <= 2)));
+  const other = shuffle(PICTURES.filter((p) => !words.includes(p) && !same.includes(p) && (hard || p.level < 4)));
   return [...same, ...other].slice(0, n);
 }
 
 export default function WordList() {
   const { settings } = useSettings();
   const level = settings.memoryLevel;
-  const [words, setWords] = useState(() => makeWordList(settings.wordListLength));
+  // Levels 3 and 4 are heard, not read. Level 4 is heard only once, uses less common words,
+  // and hides the words among twice as many wrong ones at the end.
+  const heard = level >= 3;
+  const hard = level === 4;
+  const [words, setWords] = useState(() => makeWordList(settings.wordListLength, hard));
+  const [played, setPlayed] = useState(false);
   const [delayed, setDelayed] = useState(false);
   const [phase, setPhase] = useState<Phase>('study');
   const [free, setFree] = useState<string[]>([]);
@@ -57,9 +62,10 @@ export default function WordList() {
   }, [phase, now, delayEnd]);
 
   const missed = words.filter((w) => !free.includes(w.word));
-  const levelName = `${words.length} words${delayed ? ', delayed' : ''}`;
+  const levelName = `${words.length} words${hard ? ', heard once' : ''}${delayed ? ', delayed' : ''}`;
 
-  function newList(list = makeWordList(settings.wordListLength), isDelayed = false) {
+  function newList(list = makeWordList(settings.wordListLength, hard), isDelayed = false) {
+    setPlayed(false);
     setWords(list);
     setDelayed(isDelayed);
     setFree([]);
@@ -71,6 +77,7 @@ export default function WordList() {
   }
 
   function playList() {
+    setPlayed(true);
     playing.current.forEach(clearTimeout);
     playing.current = words.map((w, i) => window.setTimeout(() => speak(w.word), i * 1800));
   }
@@ -95,7 +102,7 @@ export default function WordList() {
   }
 
   function startRecog() {
-    setRecogPool(shuffle([...words, ...makeFoils(words, words.length)]));
+    setRecogPool(shuffle([...words, ...makeFoils(words, words.length * (hard ? 2 : 1), hard)]));
     setPhase('recog');
   }
 
@@ -107,7 +114,7 @@ export default function WordList() {
       module: 'word-list',
       skill: 'wordRecog',
       level: levelName,
-      question: `Pick the ${words.length} words from ${words.length * 2}`,
+      question: `Pick the ${words.length} words from ${recogPool.length}`,
       answer: `${hits} of ${words.length} found, ${falseAlarms} extra`,
       correct: hits === words.length && falseAlarms === 0,
       seconds: Math.round((Date.now() - startAt) / 1000),
@@ -138,19 +145,25 @@ export default function WordList() {
   const toggle = (list: string[], set: (l: string[]) => void, word: string) =>
     set(list.includes(word) ? list.filter((x) => x !== word) : [...list, word]);
 
+  const studyText = hard
+    ? 'Listen to the words. You will hear them only once. Try to remember all of them.'
+    : heard
+      ? 'Listen to the words. Try to remember all of them.'
+      : 'Read these words out loud. Try to remember all of them.';
+
   return (
     <TaskPage id="word-list">
       {phase === 'study' && (
         <div className="question">
           <div className="q-prompt">
             <p className="q-text">
-              {level === 3 ? 'Listen to the words. Try to remember all of them.' : 'Read these words out loud. Try to remember all of them.'}
+              {studyText}
             </p>
-            <ReadAloud text={level === 3 ? 'Listen to the words. Try to remember all of them.' : 'Read these words out loud. Try to remember all of them.'} />
+            <ReadAloud text={studyText} />
           </div>
-          {level === 3 ? (
-            <button className="primary wide" onClick={playList}>
-              🔊 Play the list
+          {heard ? (
+            <button className="primary wide" onClick={playList} disabled={hard && played}>
+              {hard && played ? 'Played once' : '🔊 Play the list'}
             </button>
           ) : (
             <ul className={`word-cards ${level === 1 ? 'with-pictures' : ''}`}>
@@ -163,12 +176,12 @@ export default function WordList() {
             </ul>
           )}
           <div className="button-row">
-            {level !== 3 && (
+            {!heard && (
               <button className="button" onClick={playList}>
                 🔊 Read the list to me
               </button>
             )}
-            <button className="primary" onClick={startDelay}>
+            <button className="primary" onClick={startDelay} disabled={hard && !played}>
               I’m ready →
             </button>
           </div>

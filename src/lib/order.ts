@@ -105,7 +105,7 @@ export interface TaskLine {
   emoji: string;
 }
 
-const TASK_SIZES: Record<PriceLevel, [number, number]> = { 1: [2, 2], 2: [2, 3], 3: [3, 4], 4: [4, 6] };
+const TASK_SIZES: Record<PriceLevel, [number, number]> = { 1: [2, 2], 2: [2, 3], 3: [3, 4], 4: [4, 6], 5: [6, 8] };
 
 /** An order card: a few different items, sometimes with one paid add-on at higher levels. */
 export function makeTask(menu: MenuItem[], level: PriceLevel): TaskLine[] {

@@ -3782,6 +3782,10 @@ html[data-contrast='high'] .board-section h3 {
   grid-template-columns: repeat(4, minmax(0, 110px));
 }
 
+.pairs-grid.n-24 {
+  grid-template-columns: repeat(6, minmax(0, 100px));
+}
+
 .pair-card {
   aspect-ratio: 1;
   min-height: 0;
@@ -3829,7 +3833,8 @@ html[data-contrast='high'] .board-section h3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.direction-grid.n-8 {
+.direction-grid.n-8,
+.direction-grid.n-12 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
@@ -4515,8 +4520,31 @@ html[data-contrast='high'] .board-section h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .direction-grid.n-8 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Still 4 across: directions say "top row" and "bottom row". */
+  .direction-grid.n-8,
+  .direction-grid.n-12 {
+    gap: 0.4rem;
+  }
+
+  .direction-grid.n-8 .direction-pic,
+  .direction-grid.n-12 .direction-pic {
+    min-width: 0;
+    padding: 0;
+    font-size: 2.4rem;
+  }
+
+  .pairs-grid.n-24 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .trail-board.many {
+    aspect-ratio: 3 / 4;
+  }
+
+  .trail-board.many .trail-dot {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 0.95rem;
   }
 
   .big-picture {
@@ -4678,6 +4706,82 @@ html[data-contrast='high'] .board-section h3 {
 
 .person-name {
   font-size: 1.4rem;
+}
+
+.face-photo {
+  width: 9rem;
+  height: 9rem;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+.face-photo.big {
+  width: min(18rem, 80vw);
+  height: min(18rem, 80vw);
+}
+
+.known-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.known-row img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.known-row input {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.known-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.known-fields {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.known-fields label {
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+.cropper {
+  width: 15rem;
+}
+
+.cropper canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cropper label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+
+.cropper input {
+  flex: 1;
+  min-width: 0;
 }
 
 .person-link {
@@ -5274,4 +5378,24 @@ td.mark-no,
 
 .wrap-fact {
   margin-bottom: 0.5rem;
+}
+
+/* Two people per row on a phone, so six faces don't make one long column. */
+@media (max-width: 560px) {
+  .people-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .person-card {
+    min-width: 0;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+  }
+
+  .person-card .face-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
 }

@@ -1,9 +1,10 @@
 // Original content for WRAP: Write it, Repeat it, Associate it, Picture it.
-// Level 1: one fact. Level 2: two parts. Level 3: three or more parts.
+// Level 1: one fact. Level 2: two parts. Level 3: three or more parts. Level 4: four or more parts, or a change to a plan.
+import type { Level } from '../../hub/types';
 
 export interface WrapItem {
   id: string;
-  level: 1 | 2 | 3;
+  level: Level;
   emoji: string;
   /** What kind of thing it is: Appointment, Name, Parking... */
   kind: string;
@@ -221,6 +222,67 @@ export const WRAP_ITEMS: WrapItem[] = [
     q: 'When and where does book club meet?', answer: 'First Tuesday, at the library, at 6:30', parts: [['first', '1st'], ['tuesday', 'tue'], ['library'], ['6 30', '630', 'six thirty']],
     wrong: ['Second Tuesday, at the library, at 6:30', 'First Tuesday, at the church, at 6:30', 'First Thursday, at the library, at 6:30'],
     link: 'Books belong in the library. Start the month with a story: the first Tuesday.', picture: 'Picture a book opening to page 1 on a Tuesday calendar.', pictureEmoji: '📖 1️⃣ 📅',
+  },
+  // ---------- Level 4: four or more parts, or a change ----------
+  {
+    id: 'moved-dentist', level: 4, emoji: '🦷', kind: 'Appointment', fact: 'Your dentist appointment moved from Tuesday at 10 to Thursday at 2:45. It’s with Dr. Kim, in Suite 210.', note: 'Dentist MOVED: Thu 2:45, Dr. Kim, Suite 210',
+    q: 'When is the dentist appointment now, who is it with, and which suite?', answer: 'Thursday at 2:45, Dr. Kim, Suite 210', parts: [['thursday', 'thurs', 'thu'], ['2 45', '245', 'two forty five', 'quarter to 3', 'quarter to three'], ['kim'], ['210', 'two ten']],
+    wrong: ['Tuesday at 10, Dr. Kim, Suite 210', 'Thursday at 2:45, Dr. King, Suite 210', 'Thursday at 2:15, Dr. Kim, Suite 201'],
+    link: 'Thursday is later in the week, and 2:45 is later in the day: everything moved later.', picture: 'Picture a tooth sliding from Tuesday to Thursday on a calendar and landing on door 210.', pictureEmoji: '🦷 ➡️ 📅',
+  },
+  {
+    id: 'new-pill-rules', level: 4, emoji: '💊', kind: 'Medicine', fact: 'Take the new white pill twice a day with food. Don’t lie down for 30 minutes after. Don’t have grapefruit.', note: 'White pill: 2x/day with food, stay up 30 min, NO grapefruit',
+    q: 'How often do you take the white pill, with what, how long do you stay up, and what can’t you have?', answer: 'Twice a day with food, stay up 30 minutes, no grapefruit', parts: [['twice', '2 times', 'two times'], ['food', 'meal', 'meals'], ['30', 'thirty', 'half hour', 'half an hour'], ['grapefruit']],
+    wrong: ['Once a day with food, stay up 30 minutes, no grapefruit', 'Twice a day on an empty stomach, stay up 30 minutes, no grapefruit', 'Twice a day with food, stay up 13 minutes, no bananas'],
+    link: 'Breakfast and dinner are the two times. Sit and watch one half-hour show after each.', picture: 'Picture a white pill sitting upright at the table next to a plate, with a crossed-out grapefruit.', pictureEmoji: '💊 🍽️ 🚫',
+  },
+  {
+    id: 'train-trip', level: 4, emoji: '🚆', kind: 'Travel', fact: 'Your train to Dover leaves at 7:52 from track 6. Change trains at Milford. Your seat is in car 4.', note: 'Train 7:52, track 6, change at Milford, car 4',
+    q: 'What time is the train, which track, where do you change, and which car?', answer: '7:52, track 6, change at Milford, car 4', parts: [['7 52', '752', 'seven fifty two'], ['track 6', 'track six', '6'], ['milford'], ['car 4', 'car four', '4']],
+    wrong: ['7:25, track 6, change at Milford, car 4', '7:52, track 9, change at Milford, car 4', '7:52, track 6, change at Milton, car 5'],
+    link: 'Track 6 and car 4 make 10. 7:52 is 8 minutes before 8.', picture: 'Picture a mill with a train stopped in front of it, a big 6 on the track and a 4 on the car.', pictureEmoji: '🚆 6️⃣ 4️⃣',
+  },
+  {
+    id: 'four-errands', level: 4, emoji: '🚗', kind: 'Errands', fact: 'Do these in order: the bank, the post office, the cleaners, then pick up Sam at 3:15.', note: '1 bank 2 post office 3 cleaners 4 Sam 3:15',
+    q: 'What are your three stops, and when do you pick up Sam?', answer: 'Bank, post office, cleaners, then Sam at 3:15', parts: [['bank'], ['post office', 'post'], ['cleaner', 'cleaners', 'dry cleaner', 'dry cleaners'], ['3 15', '315', 'three fifteen', 'quarter after 3', 'quarter after three']],
+    wrong: ['Bank, post office, library, then Sam at 3:15', 'Bank, pharmacy, cleaners, then Sam at 3:15', 'Bank, post office, cleaners, then Sam at 3:50'],
+    link: 'Get money, spend it on stamps, then get clean clothes to pick up Sam.', picture: 'Picture dollar bills with stamps on them, hanging on a hanger that Sam is holding.', pictureEmoji: '💵 ✉️ 👔',
+  },
+  {
+    id: 'house-sitting', level: 4, emoji: '🏡', kind: 'Favor', fact: 'Feed the neighbor’s cat at 8 and 6. The key is under the blue pot. The alarm code is 4417.', note: 'Cat 8 & 6, key under blue pot, code 4417',
+    q: 'When do you feed the cat, where is the key, and what is the alarm code?', answer: 'At 8 and 6, key under the blue pot, code 4417', parts: [['8', 'eight'], ['6', 'six'], ['blue'], ['4417', '44 17', 'forty four seventeen']],
+    wrong: ['At 8 and 5, key under the blue pot, code 4417', 'At 8 and 6, key under the red pot, code 4417', 'At 8 and 6, key under the blue pot, code 4714'],
+    link: '8 and 6 are breakfast and dinner. 44 then 17: double 4, then a teenager.', picture: 'Picture a cat wearing a blue flower pot as a hat, pressing 4417 with its paw.', pictureEmoji: '🐈 🔵 🔑',
+  },
+  {
+    id: 'party-change', level: 4, emoji: '🎉', kind: 'Plan', fact: 'Ana’s party is now at the bowling alley, not the park. It’s Sunday at 4. Bring chips, and don’t tell Ana.', note: 'Ana party: BOWLING, Sun 4, chips, SECRET',
+    q: 'Where is the party now, when is it, what do you bring, and what can’t you do?', answer: 'The bowling alley, Sunday at 4, chips, don’t tell Ana', parts: [['bowling'], ['sunday', 'sun'], ['4', 'four'], ['chip', 'chips'], ['tell', 'secret', 'surprise']],
+    wrong: ['The park, Sunday at 4, chips, don’t tell Ana', 'The bowling alley, Saturday at 4, chips, don’t tell Ana', 'The bowling alley, Sunday at 4, cake, don’t tell Ana'],
+    link: 'Bowling shoes squeak, chips crunch, but you stay quiet about the surprise.', picture: 'Picture a bag of chips rolling down a bowling lane with a finger over its lips.', pictureEmoji: '🎳 🥔 🤫',
+  },
+  {
+    id: 'walker-rules', level: 4, emoji: '🦵', kind: 'Instructions', fact: 'For your new knee: use the walker for 3 weeks, ice it for 20 minutes 4 times a day, and don’t kneel.', note: 'Knee: walker 3 wks, ice 20 min 4x/day, no kneeling',
+    q: 'How long do you use the walker, how do you ice, and what can’t you do?', answer: 'Walker for 3 weeks, ice 20 minutes 4 times a day, no kneeling', parts: [['3 weeks', 'three weeks', '3', 'three'], ['20', 'twenty'], ['4 times', 'four times', '4', 'four'], ['kneel', 'kneeling']],
+    wrong: ['Walker for 2 weeks, ice 20 minutes 4 times a day, no kneeling', 'Walker for 3 weeks, ice 10 minutes 4 times a day, no kneeling', 'Walker for 3 weeks, ice 20 minutes 4 times a day, no stairs'],
+    link: 'Count 3, 4: three weeks, four times a day. 20 minutes is one short nap.', picture: 'Picture a knee with an ice cube on it, resting on a walker with a big number 3.', pictureEmoji: '🦵 🧊 3️⃣',
+  },
+  {
+    id: 'claim-call', level: 4, emoji: '☎️', kind: 'Phone call', fact: 'Call the insurance company at extension 552. Ask for Denise. The claim number is B-308, and they close at 4:30.', note: 'Insurance ext 552, Denise, claim B-308, by 4:30',
+    q: 'What extension do you call, who do you ask for, what is the claim number, and when do they close?', answer: 'Extension 552, Denise, claim B-308, closes at 4:30', parts: [['552', 'five five two'], ['denise'], ['308', 'three oh eight', 'three zero eight'], ['4 30', '430', 'four thirty', 'half past four']],
+    wrong: ['Extension 525, Denise, claim B-308, closes at 4:30', 'Extension 552, Diane, claim B-308, closes at 4:30', 'Extension 552, Denise, claim B-380, closes at 5:30'],
+    link: 'D for Denise, B for the claim: both come early in the alphabet, so call early.', picture: 'Picture Denise holding a sign that says B-308 under a clock at 4:30.', pictureEmoji: '☎️ 👩‍💼 🕟',
+  },
+  {
+    id: 'storage-unit', level: 4, emoji: '📦', kind: 'Where it is', fact: 'The holiday boxes are in storage unit 27, on the second floor. The gate code is 9061. It’s open until 8.', note: 'Storage unit 27, 2nd fl, gate 9061, till 8',
+    q: 'Which unit and floor, what is the gate code, and how late is it open?', answer: 'Unit 27, second floor, code 9061, open until 8', parts: [['27', 'twenty seven'], ['second', '2nd', 'floor 2'], ['9061', '90 61', 'ninety sixty one'], ['8', 'eight']],
+    wrong: ['Unit 72, second floor, code 9061, open until 8', 'Unit 27, third floor, code 9061, open until 8', 'Unit 27, second floor, code 9016, open until 9'],
+    link: '27 starts with 2, and so does the second floor.', picture: 'Picture a decorated tree stuffed in a locker marked 27, two flights up.', pictureEmoji: '🎄 📦 2️⃣',
+  },
+  {
+    id: 'lab-and-scan', level: 4, emoji: '🩻', kind: 'Appointment', fact: 'Friday you have two stops: blood work at 7:30 on the first floor, then your scan at 9 on the fifth floor. Wear no metal.', note: 'Fri: labs 7:30 fl 1, scan 9 fl 5, no metal',
+    q: 'What day is it, when and where is each stop, and what can’t you wear?', answer: 'Friday: blood work 7:30 on floor 1, scan at 9 on floor 5, no metal', parts: [['friday', 'fri'], ['7 30', '730', 'seven thirty'], ['first', '1st', 'floor 1', 'floor one'], ['9', 'nine'], ['fifth', '5th', 'floor 5', 'floor five'], ['metal', 'jewelry']],
+    wrong: ['Friday: blood work 7:30 on floor 1, scan at 9 on floor 4, no metal', 'Monday: blood work 7:30 on floor 1, scan at 9 on floor 5, no metal', 'Friday: blood work 8:30 on floor 1, scan at 9 on floor 5, no metal'],
+    link: 'First things first: the first floor comes first. Then ride up.', picture: 'Picture a bandage on your arm as the elevator goes from 1 to 5 and your ring flies off.', pictureEmoji: '🩸 🛗 🩻',
   },
 ];
 

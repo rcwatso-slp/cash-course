@@ -16,7 +16,7 @@ export interface DealOption {
   workA: string;
 }
 
-export type DealKind = 'brands' | 'dollarsOff' | 'bogo' | 'multi' | 'trap' | 'percentOff';
+export type DealKind = 'brands' | 'dollarsOff' | 'bogo' | 'multi' | 'trap' | 'percentOff' | 'packs' | 'coupon';
 
 export interface DealProblem {
   kind: DealKind;
@@ -44,6 +44,22 @@ const ITEMS = [
   { name: 'Plumber Kart Deluxe', emoji: '🏁', base: 5999 },
 ];
 
+/** Things that really cost $20 to $120, for "% off" deals. */
+const BIG_ITEMS = [
+  { name: 'Wireless headphones', emoji: '🎧', base: 5000 },
+  { name: 'Winter jacket', emoji: '🧥', base: 8000 },
+  { name: 'Running shoes', emoji: '👟', base: 6000 },
+  { name: 'Backpack', emoji: '🎒', base: 4000 },
+  { name: 'Blue jeans', emoji: '👖', base: 4000 },
+  { name: 'LEGGO Star Warz set', emoji: '🚀', base: 6000 },
+  { name: 'Fishing rod and reel', emoji: '🎣', base: 5000 },
+  { name: 'Camping tent', emoji: '⛺', base: 8000 },
+  { name: 'Desk lamp', emoji: '💡', base: 3000 },
+  { name: 'Toolbox set', emoji: '🧰', base: 5000 },
+];
+/** Things people buy several of. */
+const SMALL_ITEMS = ITEMS.filter((i) => i.base < 800);
+
 const STORES = ['Fal-Mart', 'Amazoom', 'Tar-Jay'];
 
 const KINDS: Record<PriceLevel, DealKind[]> = {
@@ -51,6 +67,7 @@ const KINDS: Record<PriceLevel, DealKind[]> = {
   2: ['brands', 'dollarsOff', 'bogo'],
   3: ['dollarsOff', 'bogo', 'multi', 'trap'],
   4: ['percentOff', 'multi', 'trap', 'bogo'],
+  5: ['packs', 'packs', 'coupon', 'percentOff'],
 };
 
 const m = formatMoney;
@@ -72,7 +89,7 @@ function finish(kind: DealKind, item: (typeof ITEMS)[number], need: number, a: D
 }
 
 function tryMake(kind: DealKind, level: PriceLevel): DealProblem {
-  const item = pick(ITEMS);
+  const item = pick(kind === 'percentOff' || kind === 'coupon' ? BIG_ITEMS : kind === 'packs' ? SMALL_ITEMS : ITEMS);
   const [s1, s2] = shuffle(STORES);
 
   switch (kind) {
@@ -120,9 +137,43 @@ function tryMake(kind: DealKind, level: PriceLevel): DealProblem {
         { store: s2, sign: `${m(each)} each`, cost: each * n, workQ: `${adds(each, n)} = ?`, workA: `${adds(each, n)} = ${m(each * n)}` },
       );
     }
+    case 'packs': {
+      // Both stores sell bundles, but of different sizes: 2 for $12.56 or 3 for $19.79 when you need 6.
+      const need = pick([6, 12]);
+      const [na, nb] = shuffle(need === 6 ? [2, 3] : [3, 4]);
+      const unit = item.base * 0.9;
+      const each = unit * (1 + randInt(3, 10) / 100);
+      const pa = Math.round(unit * na);
+      const pb = Math.round(each * nb);
+      const opt = (store: string, n: number, price: Cents): DealOption => {
+        const times = need / n;
+        return { store, sign: `${n} for ${m(price)}`, cost: price * times, workQ: `${need} ÷ ${n} = ${times} deals.  ${times} × ${m(price)} = ?`, workA: `${times} × ${m(price)} = ${m(price * times)}` };
+      };
+      return finish(kind, item, need, opt(s1, na, pa), opt(s2, nb, pb));
+    }
+    case 'coupon': {
+      // One store takes a percent off, the other takes dollars off.
+      const price = pick([4000, 5000, 6000, 8000, 10000]);
+      const pct = pick([15, 20, 25, 30]);
+      const pctOff = calcTax(price, pct);
+      const costA = price - pctOff;
+      const off = pick([500, 1000, 1500, 2000]);
+      const costB = costA + pick([-1, 1]) * randInt(3, 12) * 25;
+      const priceB = costB + off;
+      return finish(
+        kind, item, 1,
+        {
+          store: s1, sign: `${m(price)}`, saleBadge: `${pct}% OFF`, cost: costA,
+          workQ: `${pct}% of ${m(price)} = ?   Then ${m(price)} − that = ?`,
+          workA: `${pct}% of ${m(price)} = ${m(pctOff)}. ${m(price)} − ${m(pctOff)} = ${m(costA)}`,
+        },
+        { store: s2, sign: `${m(priceB)}`, saleBadge: `${m(off)} OFF`, cost: costB, workQ: `${m(priceB)} − ${m(off)} = ?`, workA: `${m(priceB)} − ${m(off)} = ${m(costB)}` },
+      );
+    }
     case 'percentOff': {
-      const price = pick([2000, 3000, 4000, 5000, 6000, 8000]);
-      const pct = pick([10, 20, 25, 50]);
+      const hard = level === 5;
+      const price = pick(hard ? [3500, 4500, 5500, 7500, 8500, 12000] : [2000, 3000, 4000, 5000, 6000, 8000]);
+      const pct = pick(hard ? [15, 30, 35, 40] : [10, 20, 25, 50]);
       const off = calcTax(price, pct);
       const cost = price - off;
       const other = cost + pick([-1, 1]) * randInt(2, 8) * 50;

@@ -15,6 +15,7 @@ import { VisitTimer, VisitsTab } from './Visits';
 import { download, today } from './download';
 import { clearVisits, getVisits, mergeVisits, replaceVisits, type Visit } from '../lib/visits';
 import { clearChecks, getChecks, mergeChecks, replaceChecks, type OrientCheck } from '../lib/orientation';
+import { allPeople, clearPeople, mergePeople, savePeopleStore, type PeopleStore } from '../lib/people';
 import { PatientsTab } from './PatientsTab';
 import { PricesTab } from './PricesTab';
 import { ProgressTab } from './ProgressTab';
@@ -193,7 +194,7 @@ function SettingsTab() {
           <Select<PriceLevel>
             label="Price difficulty"
             value={s.priceLevel}
-            options={([1, 2, 3, 4] as PriceLevel[]).map((l) => [l, PRICE_LEVELS[l].label])}
+            options={([1, 2, 3, 4, 5] as PriceLevel[]).map((l) => [l, PRICE_LEVELS[l].label])}
             onChange={set('priceLevel')}
           />
         </Field>
@@ -278,7 +279,7 @@ function SettingsTab() {
           <Select<ChangeLevel>
             label="Change level"
             value={s.changeLevel}
-            options={([1, 2, 3, 4] as ChangeLevel[]).map((l) => [l, CHANGE_LEVELS[l]])}
+            options={([1, 2, 3, 4, 5] as ChangeLevel[]).map((l) => [l, CHANGE_LEVELS[l]])}
             onChange={set('changeLevel')}
           />
         </Field>
@@ -558,12 +559,13 @@ function DataTab() {
   const all = getTrials();
   const mine = all.filter((t) => t.nickname === settings.nickname);
   const who = settings.nickname || 'patient';
+  const nothingSaved = all.length === 0 && getVisits().length === 0 && getChecks().length === 0 && Object.keys(allPeople()).length === 0;
 
   async function importBackup(file: File) {
     try {
       const data = JSON.parse(await file.text()) as {
         app?: string; trials?: Trial[]; settings?: Partial<Settings>; prices?: Overrides; profiles?: ProfileStore; seen?: ReturnType<typeof allSeen>;
-        visits?: Visit[]; orientation?: OrientCheck[];
+        visits?: Visit[]; orientation?: OrientCheck[]; people?: PeopleStore;
       };
       if (data.app !== 'cash-course' || !Array.isArray(data.trials)) throw new Error('not a backup');
       const known = new Set(all.map((t) => t.id));
@@ -585,7 +587,10 @@ function DataTab() {
       if (data.seen) replaceSeen(mergeSeen(allSeen(), data.seen));
       if (Array.isArray(data.visits)) replaceVisits(mergeVisits(getVisits(), data.visits));
       if (Array.isArray(data.orientation)) replaceChecks(mergeChecks(getChecks(), data.orientation));
-      setMessage(`Imported ${added.length} new problems${newPatients ? ` and ${newPatients} new patient${newPatients === 1 ? '' : 's'}` : ''}.`);
+      const photos = data.people ? savePeopleStore(mergePeople(allPeople(), data.people)) : 'ok';
+      setMessage(
+        `Imported ${added.length} new problems${newPatients ? ` and ${newPatients} new patient${newPatients === 1 ? '' : 's'}` : ''}.${photos === 'ok' ? '' : ' The photos of people they know did not fit on this device and were not imported.'}`,
+      );
       refresh((x) => x + 1);
     } catch {
       setMessage("That file isn't a backup from this app.");
@@ -596,7 +601,7 @@ function DataTab() {
     <div className="data">
       <p>
         All data stays in this browser on this device. Nothing is sent anywhere. Export a copy for your notes, or a backup to move to another device.
-        The backup has every patient on this device, with their visit times and orientation checks.
+        The backup has every patient on this device, with their visit times, orientation checks and any photos you added of people they know. Keep the file somewhere private.
       </p>
       <SummaryCards trials={mine} />
       <p className="muted">
@@ -609,13 +614,13 @@ function DataTab() {
         </button>
         <button
           className="button"
-          disabled={all.length === 0 && getVisits().length === 0 && getChecks().length === 0}
+          disabled={nothingSaved}
           onClick={() => {
             const { pin: _pin, ...rest } = settings;
             void _pin;
             download(
               `cash-course-backup-${today()}.json`,
-              JSON.stringify({ app: 'cash-course', version: 2, settings: rest, profiles: store, trials: all, prices: getOverrides(), seen: allSeen(), visits: getVisits(), orientation: getChecks() }, null, 2),
+              JSON.stringify({ app: 'cash-course', version: 2, settings: rest, profiles: store, trials: all, prices: getOverrides(), seen: allSeen(), visits: getVisits(), orientation: getChecks(), people: allPeople() }, null, 2),
               'application/json',
             );
           }}
@@ -633,12 +638,13 @@ function DataTab() {
       <p className="muted">This can't be undone. Download a backup first.</p>
       <button
         className="button danger"
-        disabled={all.length === 0 && getVisits().length === 0 && getChecks().length === 0}
+        disabled={nothingSaved}
         onClick={() => {
-          if (window.confirm(`Delete all ${all.length} saved problems, every visit time and every orientation check on this device? This can't be undone.`)) {
+          if (window.confirm(`Delete all ${all.length} saved problems, every visit time, every orientation check and every photo you added on this device? This can't be undone.`)) {
             clearTrials();
             clearVisits();
             clearChecks();
+            clearPeople();
             setMessage('All data deleted.');
             refresh((x) => x + 1);
           }

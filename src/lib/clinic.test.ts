@@ -108,7 +108,7 @@ describe('WRAP', () => {
   });
 
   it('has at least 10 items at each level, and every answer fits its own parts but no wrong choice does', () => {
-    for (const level of [1, 2, 3]) expect(WRAP_ITEMS.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(10);
+    for (const level of [1, 2, 3, 4]) expect(WRAP_ITEMS.filter((x) => x.level === level).length).toBeGreaterThanOrEqual(10);
     expect(new Set(WRAP_ITEMS.map((x) => x.id)).size).toBe(WRAP_ITEMS.length);
     for (const x of WRAP_ITEMS) {
       expect(matchesParts(x.answer, x.parts), x.id).toBe(true);

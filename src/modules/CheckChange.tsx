@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { breakdown, formatMoney, sum, type Cents } from '../lib/money';
-import { cashierGives, makeChangeProblem, type CashierResult } from '../lib/problems';
+import { BILLS, breakdown, formatMoney, sum, type Cents } from '../lib/money';
+import { cashierGives, makeChangeProblem, type CashierResult, type ChangeLevel } from '../lib/problems';
 import { useSettings } from '../lib/settings';
 import { changeHelps, checkChangeHelps } from '../components/helps';
 import { MoneyPile } from '../components/MoneyView';
@@ -8,7 +8,7 @@ import { Question } from '../components/Question';
 import { ReadAloud } from '../components/ReadAloud';
 import { SetDone, SetProgress } from '../components/SetDone';
 
-function newProblem(level: 1 | 2 | 3 | 4, errorRate: number) {
+function newProblem(level: ChangeLevel, errorRate: number) {
   const { price, paid } = makeChangeProblem(level);
   return { price, paid, cashier: cashierGives(paid - price, errorRate) };
 }
@@ -65,7 +65,7 @@ export default function CheckChange() {
               <p className="q-text">
                 You buy something for <b>{formatMoney(price)}</b> and pay with {formatMoney(paid)}:
               </p>
-              <MoneyPile denoms={breakdown(paid, [2000, 1000, 500, 100])} />
+              <MoneyPile denoms={breakdown(paid, BILLS)} />
               <p className="q-text">Before the cashier hands you anything: how much change should you get?</p>
             </div>
           }

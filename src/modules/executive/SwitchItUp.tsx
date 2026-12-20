@@ -4,7 +4,7 @@ import { scatter, trailSequence } from '../../lib/executive';
 import { logChoice } from '../../lib/log';
 import { useSettings } from '../../lib/settings';
 
-const COUNTS = { numbers: { 1: 8, 2: 12, 3: 16 }, switch: { 1: 6, 2: 10, 3: 14 } } as const;
+const COUNTS = { numbers: { 1: 8, 2: 12, 3: 16, 4: 24 }, switch: { 1: 6, 2: 10, 3: 14, 4: 20 } } as const;
 
 export default function SwitchItUp() {
   const { settings } = useSettings();
@@ -79,7 +79,7 @@ export default function SwitchItUp() {
       <p className="set-progress" aria-live="polite">
         {finished ? `Done in ${seconds} seconds with ${errors} wrong ${errors === 1 ? 'tap' : 'taps'}.` : `Next: ${board.seq[done]}`}
       </p>
-      <div className="trail-board">
+      <div className={`trail-board ${board.seq.length > 16 ? 'many' : ''}`}>
         <svg className="trail-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <polyline points={path} />
         </svg>

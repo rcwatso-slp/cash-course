@@ -114,7 +114,7 @@ export function SetFrame<T>({
 }
 
 /** Small level picker shown on a task page, so the clinician can adjust without the panel. */
-export function LevelNote({ level, names }: { level: number; names: [string, string, string] }) {
+export function LevelNote({ level, names }: { level: number; names: [string, string, string, string] }) {
   return (
     <p className="level-note">
       Level {level}: {names[level - 1]}

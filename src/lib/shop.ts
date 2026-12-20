@@ -57,7 +57,7 @@ export interface Need {
   cheapest: boolean;
 }
 
-const LIST_SIZES: Record<PriceLevel, [number, number]> = { 1: [2, 2], 2: [2, 3], 3: [3, 4], 4: [3, 5] };
+const LIST_SIZES: Record<PriceLevel, [number, number]> = { 1: [2, 2], 2: [2, 3], 3: [3, 4], 4: [3, 5], 5: [5, 7] };
 
 /** A shopping list. Higher levels add "the cheapest ..." items and quantities of 2. */
 export function makeShoppingList(store: Store, level: PriceLevel): Need[] {

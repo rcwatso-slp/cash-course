@@ -1,5 +1,6 @@
 // Short practical passages for Story Recall. Original text.
 // The first option in each question is the right one. The app shuffles them.
+import type { Level } from '../../hub/types';
 
 export interface StoryQuestion {
   q: string;
@@ -10,7 +11,7 @@ export interface StoryQuestion {
 
 export interface Story {
   id: string;
-  level: 1 | 2 | 3;
+  level: Level;
   kind: string;
   emoji: string;
   title: string;
@@ -185,6 +186,71 @@ export const STORIES: Story[] = [
       { q: 'What should you bring?', options: ['A side dish or dessert', 'Burgers', 'Chairs', 'Nothing'], hint: 'Uncle Joe has the main food covered.' },
       { q: 'Why should people carpool?', options: ['Parking is limited', 'Gas is expensive', 'The road is closed', 'It is far away'], hint: 'There is not much room for cars.' },
       { q: 'Who should you tell if you can come?', options: ['Maria', 'Uncle Joe', 'Grandma', 'Nobody'], hint: 'The last sentence.' },
+    ],
+  },
+  // Level 4: longer, with changes, several numbers and things to work out
+  {
+    id: 'clinic-move',
+    level: 4,
+    kind: 'Letter',
+    emoji: '🏥',
+    title: 'Your clinic is moving',
+    text: 'Dear patients, Maple Clinic is moving on March 3 from Third Street to 88 Harbor Road, next to the fire station. The last day at the old office is Thursday, February 27. If your appointment is after March 3, the day and time stay the same, but come to the new office. Parking will be free for the first two hours, then $2 an hour. Dr. Shaw is retiring, so her patients will see Dr. Ortiz. Our phone number is not changing, but the office will now close at 4 on Fridays instead of 5.',
+    questions: [
+      { q: 'Where is the new office?', options: ['88 Harbor Road', 'Third Street', 'Maple Street', '80 Harbor Road'], hint: 'It is next to the fire station.' },
+      { q: 'When is the last day at the old office?', options: ['February 27', 'March 3', 'February 3', 'March 27'], hint: 'A Thursday, a few days before the move.' },
+      { q: 'Who will Dr. Shaw’s patients see now?', options: ['Dr. Ortiz', 'Dr. Maple', 'Dr. Harbor', 'They must find their own doctor'], hint: 'Dr. Shaw is retiring.' },
+      { q: 'What would three hours of parking cost?', options: ['$2', '$6', 'Nothing', '$4'], hint: 'The first two hours are free.' },
+      { q: 'What time will the office close on Fridays?', options: ['4 o’clock', '5 o’clock', '3 o’clock', 'Noon'], hint: 'One hour earlier than before.' },
+      { q: 'What is staying the same?', options: ['The phone number', 'The address', 'The Friday hours', 'All of the doctors'], hint: 'You can still call them the same way.' },
+    ],
+  },
+  {
+    id: 'lost-dog',
+    level: 4,
+    kind: 'Story',
+    emoji: '🐕',
+    title: 'The dog on the porch',
+    text: 'When Ruth got home from church, a brown dog was asleep on her porch. He had a red collar but no tag. She gave him water and walked him to the vet, who scanned him and found a chip. The phone number on the chip was old, but the last name was Delgado. Ruth remembered a Delgado at the bakery on Pine Street. The baker cried when she saw the dog. He had been gone for nine days. Her name was Ana, and she sent Ruth home with a lemon pie. Every Saturday since then, Ruth finds warm rolls on her porch.',
+    questions: [
+      { q: 'Where had Ruth been before she found the dog?', options: ['At church', 'At the bakery', 'At the vet', 'At the park'], hint: 'The first sentence.' },
+      { q: 'What did the vet find?', options: ['A chip', 'A broken leg', 'A name tag', 'A note'], hint: 'The vet scanned him.' },
+      { q: 'Why couldn’t the vet just call the owner?', options: ['The phone number was old', 'There was no name', 'The phone was broken', 'It was Sunday'], hint: 'Something about the number on the chip.' },
+      { q: 'How did Ruth find the owner?', options: ['She knew the last name from the bakery', 'She put up signs', 'The owner came to her house', 'She read it on the collar'], hint: 'She remembered someone named Delgado.' },
+      { q: 'How long had the dog been missing?', options: ['Nine days', 'Five days', 'Two weeks', 'One night'], hint: 'More than a week, less than ten days.' },
+      { q: 'Who most likely leaves the rolls on Ruth’s porch?', options: ['Ana, the baker', 'The vet', 'Someone from church', 'The dog'], hint: 'Who bakes, and is grateful?' },
+    ],
+  },
+  {
+    id: 'work-schedule',
+    level: 4,
+    kind: 'Message',
+    emoji: '📱',
+    title: 'A change at work',
+    text: 'Hi team, it’s Priya. Next week’s schedule has changed because of the holiday. The store is closed Monday. Marcus is taking the Tuesday morning shift, and Lena has Tuesday night. Delivery is usually Wednesday, but this week the truck comes Thursday at 6 in the morning, so I need three people by 5:45. Anyone who helps can leave at noon and still be paid for eight hours. If you can’t make your shift, trade with someone first, then text me by Friday at 5. Don’t call the store, because the phones are being replaced.',
+    questions: [
+      { q: 'Why did the schedule change?', options: ['There is a holiday', 'Marcus is sick', 'The store is moving', 'The truck broke down'], hint: 'The store is closed one day.' },
+      { q: 'What day does the truck come this week?', options: ['Thursday', 'Wednesday', 'Tuesday', 'Monday'], hint: 'It is a day later than usual.' },
+      { q: 'What time do helpers need to be there?', options: ['5:45 in the morning', '6:00 in the morning', 'Noon', '5:00 in the evening'], hint: 'Fifteen minutes before the truck.' },
+      { q: 'What is the reward for helping with the truck?', options: ['Leave at noon, with a full day’s pay', 'An extra day off', 'A free lunch', 'Double pay'], hint: 'They go home early.' },
+      { q: 'What should you do first if you can’t work your shift?', options: ['Trade with someone', 'Text Priya', 'Call the store', 'Just stay home'], hint: 'Before you tell Priya.' },
+      { q: 'Why shouldn’t you call the store?', options: ['The phones are being replaced', 'Nobody is working', 'Priya is on vacation', 'It costs money'], hint: 'The last sentence.' },
+    ],
+  },
+  {
+    id: 'lighthouse',
+    level: 4,
+    kind: 'Article',
+    emoji: '🗼',
+    title: 'The lighthouse keeper',
+    text: 'In 1911, Ida Moss took over the lighthouse on Gull Point after her father hurt his back. She was 19. The job was meant to last one winter, but she stayed for 41 years. Each night she climbed 126 steps to light the lamp. During a storm in 1923, the power to her radio failed, so she rang a bell by hand for six hours, and all eleven men on a fishing boat made it to shore. The town offered her a medal. She asked for a better stove instead. Today the lighthouse is a museum, and the stove is still there.',
+    questions: [
+      { q: 'Why did Ida take the job?', options: ['Her father hurt his back', 'She won a contest', 'She wanted to fish', 'The town ordered her to'], hint: 'Something happened in her family.' },
+      { q: 'How long was the job supposed to last?', options: ['One winter', '41 years', 'Six months', 'One year'], hint: 'Just one season.' },
+      { q: 'How long did she really stay?', options: ['41 years', '19 years', 'One winter', '11 years'], hint: 'Much longer than planned.' },
+      { q: 'How did she warn the boat?', options: ['She rang a bell by hand', 'She called on the radio', 'She lit a fire on the beach', 'She rowed out to them'], hint: 'The radio had failed.' },
+      { q: 'What did she ask for instead of a medal?', options: ['A better stove', 'More pay', 'A new radio', 'A vacation'], hint: 'Something to keep her warm and cook on.' },
+      { q: 'What is the lighthouse today?', options: ['A museum', 'A hotel', 'Still a working lighthouse', 'It was torn down'], hint: 'People visit it.' },
     ],
   },
 ];

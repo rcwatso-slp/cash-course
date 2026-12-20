@@ -1,9 +1,10 @@
 import { Question } from '../../components/Question';
 import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { choiceHelps, makeOptions } from '../../hub/helps';
-import { pick, randInt, shuffle } from '../../lib/random';
+import { chance, pick, randInt, shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
 import { durationText } from './Clocks';
+import type { Level } from '../../hub/types';
 
 interface Block {
   name: string;
@@ -43,8 +44,8 @@ export function makeDay(count: number): Block[] {
     const blocks: Block[] = [];
     for (const a of shuffle(ACTIVITIES).slice(0, count)) {
       const len = pick([30, 60, 60, 90]);
-      const start = DAY_START + randInt(0, (DAY_END - DAY_START - len) / 30) * 30;
-      if (blocks.every((b) => start + len <= b.start || start >= b.start + b.len)) blocks.push({ ...a, start, len });
+      const open = freeStarts(blocks, len);
+      if (open.length) blocks.push({ ...a, start: pick(open), len });
     }
     if (blocks.length === count) return blocks.sort((a, b) => a.start - b.start);
   }
@@ -58,13 +59,13 @@ export function freeStarts(day: Block[], len: number): number[] {
   return out;
 }
 
-type Q = { text: string; labels: string[]; hint: string; why?: string } | { text: string; yes: boolean; hint: string; why: string };
+type Q = { text: string; labels: string[]; hint: string; why?: string } | { text: string; yes: boolean; labels2?: [string, string]; hint: string; why: string };
 
-function makeQuestion(day: Block[], level: 1 | 2 | 3): Q {
+export function makeQuestion(day: Block[], level: Level): Q {
   const b = pick(day);
   const i = day.indexOf(b);
   const otherTimes = shuffle(day.filter((x) => x !== b).map((x) => time12(x.start)));
-  const kinds = level === 1 ? ['start', 'what'] : level === 2 ? ['start', 'next', 'howLong', 'end'] : ['free', 'conflict', 'howLong', 'next', 'end'];
+  const kinds = level === 1 ? ['start', 'what'] : level === 2 ? ['start', 'next', 'howLong', 'end'] : level === 3 ? ['free', 'conflict', 'howLong', 'next', 'end'] : ['gap', 'late', 'together', 'latest', 'free', 'late'];
   const kind = pick(kinds);
   if (kind === 'what') {
     return { text: `What is planned at ${time12(b.start)}?`, labels: [b.name, ...shuffle(day.filter((x) => x !== b).map((x) => x.name)).slice(0, 3)], hint: `Find ${time12(b.start)} on the left side of the planner.` };
@@ -79,6 +80,54 @@ function makeQuestion(day: Block[], level: 1 | 2 | 3): Q {
   }
   if (kind === 'end') {
     return { text: `What time does ${b.name} end?`, labels: [...new Set([time12(b.start + b.len), time12(b.start), time12(b.start + b.len + 30), time12(b.start + b.len - 30)])], hint: `Add ${durationText(b.len)} to ${time12(b.start)}.` };
+  }
+  if (kind === 'together') {
+    const c = pick(day.filter((x) => x !== b));
+    const total = b.len + c.len;
+    return {
+      text: `How much time do ${b.name} and ${c.name} take in all?`,
+      labels: [total, total + 30, total - 30, total + 60].filter((x) => x > 0).map(durationText),
+      hint: `${b.name} is ${durationText(b.len)}. Now find how long ${c.name} is, and add them.`,
+      why: `${durationText(b.len)} plus ${durationText(c.len)} is ${durationText(total)}.`,
+    };
+  }
+  // Plans with open time after them.
+  const gaps = day.slice(0, -1).flatMap((x, k) => (day[k + 1].start > x.start + x.len ? [{ x, next: day[k + 1], open: day[k + 1].start - x.start - x.len }] : []));
+  if (kind === 'gap' && gaps.length) {
+    const g = pick(gaps);
+    return {
+      text: `How much free time is there between the end of ${g.x.name} and the start of ${g.next.name}?`,
+      labels: [...new Set([g.open, g.open + 30, g.open + 60, g.open + g.x.len].map(durationText))],
+      hint: `${g.x.name} ends at ${time12(g.x.start + g.x.len)}. ${g.next.name} starts at ${time12(g.next.start)}.`,
+      why: `${time12(g.x.start + g.x.len)} to ${time12(g.next.start)} is ${durationText(g.open)}.`,
+    };
+  }
+  if (kind === 'latest' && gaps.length) {
+    const g = pick(gaps);
+    const len = 20;
+    const latest = g.next.start - len;
+    return {
+      text: `You need ${len} minutes to get to ${g.next.name}. What is the latest time you can leave?`,
+      labels: [time12(latest), time12(g.next.start), time12(latest - 20), time12(g.next.start + len)],
+      hint: `${g.next.name} starts at ${time12(g.next.start)}. Go back ${len} minutes.`,
+      why: `${time12(g.next.start)} minus ${len} minutes is ${time12(latest)}.`,
+    };
+  }
+  if (kind === 'late') {
+    const k = randInt(0, day.length - 2);
+    const [x, next] = [day[k], day[k + 1]];
+    const open = next.start - x.start - x.len;
+    // Half the time it fits, when there is any room at all.
+    const over = open > 0 && chance(0.5) ? open - 15 : open + 15;
+    const hits = over > open;
+    const ends = time12(x.start + x.len + over);
+    return {
+      text: `${x.name} ends ${durationText(over)} late. Will it still be going when ${next.name} starts?`,
+      yes: hits,
+      labels2: ['Yes, it runs into it', 'No, there is time'],
+      hint: `${x.name} should end at ${time12(x.start + x.len)}. Add ${durationText(over)}. ${next.name} starts at ${time12(next.start)}.`,
+      why: `${hits ? 'Yes' : 'No'}. It would end at ${ends}, and ${next.name} starts at ${time12(next.start)}.`,
+    };
   }
   if (kind === 'free') {
     const len = pick([60, 90]);
@@ -164,8 +213,8 @@ export default function Planner() {
               answerLabel={q.yes ? 'Yes' : 'No'}
               kind="yesno"
               answer={q.yes}
-              yesLabel="Yes, it clashes"
-              noLabel="No, I’m free"
+              yesLabel={q.labels2?.[0] ?? 'Yes, it clashes'}
+              noLabel={q.labels2?.[1] ?? 'No, I’m free'}
               helps={[
                 { content: <p>{q.hint}</p>, say: q.hint },
                 { content: <p>{q.hint} Check where each plan starts and ends.</p>, say: q.hint },

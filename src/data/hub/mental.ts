@@ -1,4 +1,5 @@
 // Original content for Mental Workout, Chunk It and Names and Faces.
+import type { Level } from '../../hub/types';
 
 /** Things with a clear size order. rank: bigger number = bigger thing. */
 export const SIZE_ITEMS: { word: string; emoji: string; rank: number }[] = [
@@ -27,7 +28,7 @@ export const WORKOUT_WORDS = [
 ];
 
 /** Sentences for Unscramble. Words are shuffled; the patient puts them back in order. */
-export const SCRAMBLE_SENTENCES: Record<1 | 2 | 3, string[]> = {
+export const SCRAMBLE_SENTENCES: Record<Level, string[]> = {
   1: [
     'The dog is barking', 'I like hot coffee', 'She reads the paper', 'We eat at noon', 'He fixed the car',
     'The sun is out', 'Please close the door', 'My shoes are wet', 'The baby is asleep', 'I need my glasses',
@@ -42,6 +43,13 @@ export const SCRAMBLE_SENTENCES: Record<1 | 2 | 3, string[]> = {
     'Please call me when you get to the hotel', 'I left my keys on the kitchen table', 'The library closes early on Saturday',
     'Our neighbor brought us a pie yesterday', 'Turn left at the light after the bank', 'He forgot to set his alarm last night',
     'The nurse will check your blood pressure',
+  ],
+  4: [
+    'Please remind your brother to bring his umbrella because it might rain', 'She could not find her glasses because they were on her head',
+    'If the pharmacy is closed we will have to come back tomorrow', 'My neighbor offered to drive me to the airport early Friday morning',
+    'He turned off the stove before he answered the front door', 'We cancelled our picnic because the park was flooded after the storm',
+    'You should call the office if you cannot keep your appointment', 'They saved enough money to visit their grandchildren in the spring',
+    'The waiter brought the wrong soup so I sent it back', 'Nobody told me that the meeting had been moved upstairs',
   ],
 };
 

@@ -1,4 +1,5 @@
 // Checking logic for the Thinking & Planning tasks. Pure functions, so they can be tested.
+import type { Level } from '../hub/types';
 import { pick, randInt, shuffle } from './random';
 
 // ---------- Put It in Order ----------
@@ -70,7 +71,7 @@ interface Schedule {
   needs: Slot[];
 }
 
-const SCHEDULES: Record<1 | 2 | 3, Schedule[]> = {
+const SCHEDULES: Record<Level, Schedule[]> = {
   1: [
     { label: 'Take 1 tablet every morning.', dose: { morning: 1 }, needs: ['morning'] },
     { label: 'Take 1 tablet every evening.', dose: { evening: 1 }, needs: ['evening'] },
@@ -88,17 +89,30 @@ const SCHEDULES: Record<1 | 2 | 3, Schedule[]> = {
     { label: 'Take 2 tablets in the morning and 1 in the evening.', dose: { morning: 2, evening: 1 }, needs: ['morning', 'evening'] },
     { label: 'Take 1 tablet every morning, except Sunday.', dose: { morning: 1 }, days: [1, 2, 3, 4, 5, 6], needs: ['morning'] },
   ],
+  4: [
+    { label: 'Take 1 tablet every other morning, starting on Sunday.', dose: { morning: 1 }, days: [0, 2, 4, 6], needs: ['morning'] },
+    { label: 'Take 2 tablets on Tuesday and Thursday evenings.', dose: { evening: 2 }, days: [2, 4], needs: ['evening'] },
+    { label: 'Take 1 tablet in the morning and 2 at bedtime, every day except Saturday.', dose: { morning: 1, bedtime: 2 }, days: [0, 1, 2, 3, 4, 5], needs: ['morning', 'bedtime'] },
+    { label: 'Take 1 tablet at noon on weekdays only.', dose: { noon: 1 }, days: [1, 2, 3, 4, 5], needs: ['noon'] },
+    { label: 'Take 2 tablets at bedtime on weekends only.', dose: { bedtime: 2 }, days: [0, 6], needs: ['bedtime'] },
+    { label: 'Take 3 tablets on Wednesday morning only.', dose: { morning: 3 }, days: [3], needs: ['morning'] },
+  ],
 };
 
 const SLOT_ORDER: Slot[] = ['morning', 'noon', 'evening', 'bedtime'];
 
-/** Level 1: one med. Level 2: two meds. Level 3: three meds with harder schedules. */
-export function makePillTask(level: 1 | 2 | 3): { meds: Med[]; slots: Slot[] } {
+/** Level 1: one med. Level 2: two meds. Level 3: three meds with harder schedules. Level 4: four meds, most not every day. */
+export function makePillTask(level: Level): { meds: Med[]; slots: Slot[] } {
   const count = level;
   const meds = shuffle(MED_POOL).slice(0, count);
   const pool = level === 3 ? [...SCHEDULES[3], ...SCHEDULES[2]] : SCHEDULES[level];
   const first = pick(SCHEDULES[3]);
-  const schedules = level === 3 ? [first, ...shuffle(pool.filter((s) => s !== first)).slice(0, 2)] : shuffle(pool).slice(0, count);
+  const schedules =
+    level === 3
+      ? [first, ...shuffle(pool.filter((s) => s !== first)).slice(0, 2)]
+      : level === 4
+        ? shuffle([...shuffle(SCHEDULES[4]).slice(0, 3), first])
+        : shuffle(pool).slice(0, count);
   const out = meds.map((m, i) => ({ ...m, label: schedules[i].label, dose: schedules[i].dose, days: schedules[i].days }));
   const needed = new Set(schedules.flatMap((s) => s.needs));
   // Always show morning and evening so the box looks like a real AM/PM organizer.

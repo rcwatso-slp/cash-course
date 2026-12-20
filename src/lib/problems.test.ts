@@ -30,7 +30,7 @@ describe('bills', () => {
 });
 
 describe('makeChangeProblem', () => {
-  const levels: ChangeLevel[] = [1, 2, 3, 4];
+  const levels: ChangeLevel[] = [1, 2, 3, 4, 5];
   it.each(levels)('level %i always needs change and fits the level', (level) => {
     for (let i = 0; i < 300; i++) {
       const { price, paid } = makeChangeProblem(level);
@@ -38,6 +38,7 @@ describe('makeChangeProblem', () => {
       if (level <= 2) expect(price % 100).toBe(0);
       if (level >= 3) expect(price % 100).not.toBe(0);
       if (level === 2) expect(paid).toBe(2000);
+      if (level === 5) expect([5000, 10000]).toContain(paid);
       if (level === 3) expect(paid - price).toBeLessThan(100);
     }
   });

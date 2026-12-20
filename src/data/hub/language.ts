@@ -1,9 +1,10 @@
 // Content for the Language (aphasia) tasks. Original items.
+import type { Level } from '../../hub/types';
 
 export interface YesNoItem {
   q: string;
   a: boolean;
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export const YES_NO: YesNoItem[] = [
@@ -55,6 +56,23 @@ export const YES_NO: YesNoItem[] = [
   { q: 'Is a car repaired by a mechanic?', a: true, level: 3 },
   { q: 'If you skip breakfast, did you eat breakfast?', a: false, level: 3 },
   { q: 'Is the third of the month before the tenth?', a: true, level: 3 },
+  // Level 4: logic, passives, negatives, less common words
+  { q: 'If Tom is taller than Ann, is Ann shorter than Tom?', a: true, level: 4 },
+  { q: 'If today is Thursday, was the day before yesterday Tuesday?', a: true, level: 4 },
+  { q: 'Is it true that no birds can swim?', a: false, level: 4 },
+  { q: 'If all of the milk is gone, is there some milk left?', a: false, level: 4 },
+  { q: 'Does “reluctant” mean eager?', a: false, level: 4 },
+  { q: 'If a 3 o’clock meeting is moved up to 2 o’clock, is it later now?', a: false, level: 4 },
+  { q: 'If you arrive 10 minutes early for a 4:15 appointment, is it 4:05?', a: true, level: 4 },
+  { q: 'Is a dozen more than half of twenty?', a: true, level: 4 },
+  { q: 'If a $30 shirt is half off, does it cost $20?', a: false, level: 4 },
+  { q: 'The dog was chased by the cat. Did the dog do the chasing?', a: false, level: 4 },
+  { q: 'Sue wrote a letter and Bill read it. Was the letter written by Sue?', a: true, level: 4 },
+  { q: 'Does “postpone” mean to put off until later?', a: true, level: 4 },
+  { q: 'We will walk unless it rains. If it stays dry, will we walk?', a: true, level: 4 },
+  { q: 'If neither door is locked, is one of them locked?', a: false, level: 4 },
+  { q: 'Is your uncle’s daughter your cousin?', a: true, level: 4 },
+  { q: 'If you pay a bill in advance, do you pay it after it is due?', a: false, level: 4 },
 ];
 
 export interface SentenceItem {
@@ -63,7 +81,7 @@ export interface SentenceItem {
   also?: string[];
   /** Wrong choices for the easiest level. */
   foils: string[];
-  level: 1 | 2 | 3;
+  level: Level;
 }
 
 export const SENTENCES: SentenceItem[] = [
@@ -106,9 +124,22 @@ export const SENTENCES: SentenceItem[] = [
   { stem: 'Bees make ___.', answer: 'honey', foils: ['milk', 'bread', 'wool'], level: 3 },
   { stem: 'The person who flies an airplane is the ___.', answer: 'pilot', foils: ['driver', 'captain of the ship', 'clerk'], level: 3 },
   { stem: 'Twelve months make one ___.', answer: 'year', foils: ['week', 'day', 'hour'], level: 3 },
+  // Level 4: less common words, sayings, close wrong choices
+  { stem: 'After hearing all the evidence, the jury reached a ___.', answer: 'verdict', also: ['decision', 'conclusion'], foils: ['lawyer', 'trial', 'witness'], level: 4 },
+  { stem: 'A person who designs buildings is an ___.', answer: 'architect', foils: ['electrician', 'accountant', 'author'], level: 4 },
+  { stem: 'The opposite of expand is ___.', answer: 'shrink', also: ['contract', 'reduce'], foils: ['stretch', 'explain', 'spread'], level: 4 },
+  { stem: 'A loan you take out to buy a house is called a ___.', answer: 'mortgage', also: ['home loan', 'house loan'], foils: ['deposit', 'lease', 'refund'], level: 4 },
+  { stem: 'Bears eat a lot in the fall because in winter they ___.', answer: 'hibernate', also: ['sleep'], foils: ['migrate', 'hunt', 'swim'], level: 4 },
+  { stem: 'Don’t count your chickens before they ___.', answer: 'hatch', also: ['are hatched', 'have hatched'], foils: ['crow', 'cook', 'fly'], level: 4 },
+  { stem: 'Actions speak louder than ___.', answer: 'words', foils: ['voices', 'people', 'sounds'], level: 4 },
+  { stem: 'When each side gives up a little to end a disagreement, they reach a ___.', answer: 'compromise', also: ['agreement', 'deal', 'settlement'], foils: ['complaint', 'competition', 'mistake'], level: 4 },
+  { stem: 'A doctor who treats only children is a ___.', answer: 'pediatrician', foils: ['pharmacist', 'dentist', 'surgeon'], level: 4 },
+  { stem: 'If your suitcase never shows up at the airport, you report it to the ___.', answer: 'airline', also: ['baggage desk', 'baggage claim', 'baggage office', 'front desk'], foils: ['hotel', 'landlord', 'passenger'], level: 4 },
+  { stem: 'He promised to keep it quiet, but he could not keep a ___.', answer: 'secret', foils: ['rumor', 'story', 'question'], level: 4 },
+  { stem: 'The medicine worked, and her symptoms began to ___.', answer: 'improve', also: ['go away', 'disappear', 'get better', 'fade', 'ease', 'lessen'], foils: ['prescribe', 'worsen', 'describe'], level: 4 },
 ];
 
-export const FLUENCY_CATEGORIES: { name: string; level: 1 | 2 | 3; examples: string[] }[] = [
+export const FLUENCY_CATEGORIES: { name: string; level: Level; examples: string[] }[] = [
   { name: 'Animals', level: 1, examples: ['dog', 'cat', 'horse', 'cow'] },
   { name: 'Foods', level: 1, examples: ['bread', 'apple', 'chicken', 'rice'] },
   { name: 'Clothing', level: 1, examples: ['shirt', 'pants', 'socks', 'hat'] },
@@ -127,4 +158,12 @@ export const FLUENCY_CATEGORIES: { name: string; level: 1 | 2 | 3; examples: str
   { name: 'Things that have wheels', level: 3, examples: ['car', 'bike', 'wheelchair', 'cart'] },
   { name: 'Things that are round', level: 3, examples: ['ball', 'plate', 'coin', 'clock'] },
   { name: 'Things you do in the morning', level: 3, examples: ['shower', 'brush teeth', 'get dressed', 'eat breakfast'] },
+  { name: 'Words that start with F', level: 4, examples: ['fish', 'family', 'fork', 'forget'] },
+  { name: 'Words that start with A', level: 4, examples: ['apple', 'arm', 'answer', 'autumn'] },
+  { name: 'Words that rhyme with “day”', level: 4, examples: ['play', 'stay', 'gray', 'away'] },
+  { name: 'Foods that start with C', level: 4, examples: ['carrot', 'cheese', 'cake', 'cereal'] },
+  { name: 'Things made of glass', level: 4, examples: ['window', 'bottle', 'mirror', 'light bulb'] },
+  { name: 'Wild animals with four legs', level: 4, examples: ['wolf', 'zebra', 'fox', 'bear'] },
+  { name: 'Things you can open', level: 4, examples: ['door', 'jar', 'book', 'letter'] },
+  { name: 'Words for feelings', level: 4, examples: ['proud', 'nervous', 'lonely', 'grateful'] },
 ];

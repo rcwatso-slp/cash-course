@@ -29,6 +29,18 @@ const MERCHANTS: { name: string; emoji: string; min: number; max: number }[] = [
   { name: 'Cinema 12 movie ticket', emoji: '🎬', min: 1100, max: 1500 },
 ];
 
+/** Level 5: monthly bills and bigger trips, with cents. */
+const BILLS_DUE: typeof MERCHANTS = [
+  { name: 'Lakeside Power bill', emoji: '💡', min: 6000, max: 16500 },
+  { name: 'Phone bill', emoji: '📱', min: 4500, max: 9500 },
+  { name: 'Car insurance', emoji: '🚗', min: 8000, max: 17500 },
+  { name: 'Grocery trip at Fal-Mart', emoji: '🛒', min: 7000, max: 19000 },
+  { name: 'Car repair', emoji: '🔧', min: 12000, max: 32000 },
+  { name: 'Pharmacy', emoji: '💊', min: 1200, max: 8500 },
+  { name: 'Rent share', emoji: '🏢', min: 25000, max: 42500 },
+];
+const PAYCHECKS = [38247, 41763, 52219, 60488];
+
 const DEPOSITS: { name: string; emoji: string; amounts: Cents[] }[] = [
   { name: 'Paycheck', emoji: '💼', amounts: [8500, 9200, 12000, 14550] },
   { name: 'Allowance', emoji: '🏠', amounts: [2000, 2500, 3000] },
@@ -47,13 +59,17 @@ const BIG_BUYS: { name: string; emoji: string; amount: Cents }[] = [
 const roundFor = (c: Cents, level: PriceLevel) => (level <= 2 ? Math.max(100, Math.round(c / 100) * 100) : c);
 
 export function startingBalance(level: PriceLevel): Cents {
-  return level <= 2 ? randInt(6, 15) * 1000 : randInt(4000, 15000);
+  return level <= 2 ? randInt(6, 15) * 1000 : level === 5 ? randInt(45000, 125000) : randInt(4000, 15000);
 }
 
 /** The next thing that happens to the account. */
 export function nextTransaction(balance: Cents, level: PriceLevel): Transaction {
   // Running low: money comes in.
-  if (balance < 1500 || chance(0.15)) {
+  if (balance < (level === 5 ? 15000 : 1500) || chance(0.15)) {
+    if (level === 5) {
+      const amount = pick(PAYCHECKS) + randInt(0, 99);
+      return { kind: 'deposit', name: 'Paycheck', emoji: '💼', amount, before: balance, after: balance + amount };
+    }
     const d = pick(DEPOSITS);
     const amount = roundFor(pick(d.amounts), level);
     return { kind: 'deposit', name: d.name, emoji: d.emoji, amount, before: balance, after: balance + amount };
@@ -63,7 +79,7 @@ export function nextTransaction(balance: Cents, level: PriceLevel): Transaction 
     const big = pick(BIG_BUYS.filter((b) => b.amount > balance));
     if (big) return { kind: 'declined', name: big.name, emoji: big.emoji, amount: roundFor(big.amount, level), before: balance, after: balance };
   }
-  const m = pick(MERCHANTS.filter((x) => x.min < balance)) ?? MERCHANTS[0];
+  const m = pick((level === 5 ? BILLS_DUE : MERCHANTS).filter((x) => x.min < balance)) ?? MERCHANTS[0];
   const amount = roundFor(randInt(m.min, Math.min(m.max, balance)), level);
   if (amount > balance) {
     return { kind: 'declined', name: m.name, emoji: m.emoji, amount, before: balance, after: balance };

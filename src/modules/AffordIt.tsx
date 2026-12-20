@@ -38,6 +38,7 @@ export default function AffordIt() {
   const { have, items, cost, canBuy } = problem;
   const two = items.length > 1;
   const itemText = items.map((i) => `${i.name} (${formatMoney(i.price)})`).join(' and ');
+  const ask = items.length > 2 ? 'Can you buy all of them?' : two ? 'Can you buy both?' : 'Can you buy it?';
 
   return (
     <div className="drill">
@@ -70,10 +71,10 @@ export default function AffordIt() {
                 </div>
               ))}
             </div>
-            <p className="q-text">{two ? 'Can you buy both?' : 'Can you buy it?'}</p>
+            <p className="q-text">{ask}</p>
           </div>
         }
-        say={`You have ${formatMoney(have)}. ${two ? 'You want' : 'It is'} ${itemText}. ${two ? 'Can you buy both?' : 'Can you buy it?'}`}
+        say={`You have ${formatMoney(have)}. ${two ? 'You want' : 'It is'} ${itemText}. ${ask}`}
         logText={`Have ${formatMoney(have)}, cost ${items.map((i) => formatMoney(i.price)).join(' + ')}`}
         helps={affordHelps(
           have,

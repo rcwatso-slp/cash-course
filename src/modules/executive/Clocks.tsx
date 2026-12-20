@@ -4,6 +4,7 @@ import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { choiceHelps, makeOptions } from '../../hub/helps';
 import { pick, randInt } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
+import type { Level } from '../../hub/types';
 
 type Mode = 'read' | 'set' | 'elapsed';
 
@@ -21,9 +22,9 @@ export const durationText = (min: number) => {
   return [h && `${h} hour${h > 1 ? 's' : ''}`, m && `${m} minutes`].filter(Boolean).join(' ') || '0 minutes';
 };
 
-const STEP = { 1: 30, 2: 15, 3: 5 } as const;
+const STEP: Record<Level, number> = { 1: 30, 2: 15, 3: 5, 4: 1 };
 
-function randomTime(level: 1 | 2 | 3) {
+function randomTime(level: Level) {
   const step = STEP[level];
   return randInt(1, 12) * 60 + randInt(0, 60 / step - 1) * step;
 }
@@ -60,18 +61,21 @@ export function AnalogClock({ minutes, size = 220 }: { minutes: number; size?: n
   );
 }
 
-function makeItem(mode: Mode, level: 1 | 2 | 3) {
+export function makeItem(mode: Mode, level: Level) {
   const t = randomTime(level);
   if (mode === 'read') {
     const swapped = (Math.round(((t % 60) / 5)) || 12) * 60 + (Math.floor(t / 60) % 12) * 5;
-    const wrong = [t + 60, t - (STEP[level] === 30 ? 30 : 15), swapped].map(clockText).filter((x) => x !== clockText(t));
+    const wrong = (level === 4 ? [t + 5, swapped, t + 60] : [t + 60, t - (STEP[level] === 30 ? 30 : 15), swapped]).map(clockText).filter((x) => x !== clockText(t));
     const labels = [...new Set([clockText(t), ...wrong])];
-    while (labels.length < 4) labels.push(clockText(t + 60 * randInt(2, 5)));
+    while (labels.length < 4) {
+      const other = clockText(t + 60 * randInt(2, 10));
+      if (!labels.includes(other)) labels.push(other);
+    }
     return { mode, t, ...makeOptions(labels.slice(0, 4)) };
   }
   if (mode === 'set') return { mode, t, ...makeOptions([clockText(t)]) };
   // elapsed: either "what time will it be" or "how long"
-  const add = pick(level === 1 ? [30, 60, 120] : level === 2 ? [15, 45, 75, 90] : [25, 40, 85, 105, 135]);
+  const add = pick(level === 1 ? [30, 60, 120] : level === 2 ? [15, 45, 75, 90] : level === 3 ? [25, 40, 85, 105, 135] : [37, 52, 98, 143, 166, 205]);
   if (Math.random() < 0.5) {
     const labels = [clockText(t + add), clockText(t + add + (level === 1 ? 30 : 15)), clockText(t + add - (level === 1 ? 30 : 15)), clockText(t + add + 60)];
     return { mode, t, add, kind: 'later' as const, ...makeOptions([...new Set(labels)]) };
@@ -171,6 +175,13 @@ export default function Clocks() {
                       <span>Minutes</span>
                       <button className="button" onClick={() => setSetM((setM - step + 60) % 60)} aria-label="Minutes back">−{step}</button>
                       <button className="button" onClick={() => setSetM((setM + step) % 60)} aria-label="Minutes forward">+{step}</button>
+                      {step === 1 && (
+                        <>
+                          <span>Faster</span>
+                          <button className="button" onClick={() => setSetM((setM + 50) % 60)} aria-label="10 minutes back">−10</button>
+                          <button className="button" onClick={() => setSetM((setM + 10) % 60)} aria-label="10 minutes forward">+10</button>
+                        </>
+                      )}
                     </div>
                     <button className="primary" onClick={() => submit([setH, setM])}>
                       Check
@@ -181,7 +192,7 @@ export default function Clocks() {
             )}
             helps={[
               { content: <p>Set the hour first: {Math.floor(item.t / 60) % 12 || 12}.</p>, say: `Set the hour first: ${Math.floor(item.t / 60) % 12 || 12}.` },
-              { content: <p>Then the minutes: {item.t % 60}. The long hand points to the {(item.t % 60) / 5 || 12}.</p>, say: `Then the minutes: ${item.t % 60}.` },
+              { content: <p>Then the minutes: {item.t % 60}. The long hand {item.t % 5 ? `goes ${item.t % 5} small ${item.t % 5 === 1 ? 'mark' : 'marks'} past` : 'points to'} the {Math.floor((item.t % 60) / 5) || 12}.</p>, say: `Then the minutes: ${item.t % 60}.` },
               { content: <AnalogClock minutes={item.t} size={140} />, say: `This is what ${target} looks like.` },
             ]}
           />
