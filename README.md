@@ -34,7 +34,11 @@ See [PLAN.md](PLAN.md) for the roadmap.
 | | **My Swallow Plan** | Diet, strategies and notes on a printable bedside card. |
 | | **Remember My Strategies** | Recall practice for the patient's own strategies, plus general safety scenarios. |
 | 🧩 Reasoning | **Odd One Out, Analogies, Safety & Problem Solving, Read Between the Lines, What's Wrong Here?** | Multiple choice with a hint → narrowed to two → the answer and why. |
-| | **Deductions** | Clue puzzles for 2–5 people ("Ann does not drink tea"). Every puzzle has exactly one answer. Help shows the clues as a ✓/✗ grid. |
+| | **Deductions** | Clue puzzles for 2–5 people ("Ann does not drink tea"). Every puzzle has exactly one answer. Each puzzle has a grid to mark: tap a box once for ✗, twice for ✓. Help shows the clues filled into a grid. |
+| | **Guess Who** (game) | Find the secret picture by asking yes/no questions ("Can it fly?"), with a goal for the fewest questions. Levels 1–2 cross out pictures for you; from level 3 the patient crosses them out. Says when a question didn't help. 6, 9, 12 or 16 pictures. |
+| | **Code Breaker** (game) | Crack a secret code of 3–4 fruits, like Mastermind. Levels 1–2 mark each spot (✓ / ↔ / ✗); levels 3–4 only give counts, and level 4 can repeat a fruit. Hint shows one fruit. |
+| | **What Comes Next?** (game) | Patterns: repeating pictures, counting by 2s, days and months, clock times, letters, then growing jumps, doubling and two patterns taking turns. |
+| | **Mini Sudoku** (game) | 4×4 with fruit pictures (4, 7 or 10 blanks), then 6×6 with numbers at level 4. Check shows wrong boxes in red. |
 | 📋 Thinking & Planning | **Put It in Order** | Steps of everyday tasks (3–9). Right steps stay; the rest go back. |
 | | **Pill Organizer** | Read 1–4 labels ("twice a day", "Mon/Wed/Fri", "bedtime") and fill a weekly pill box. Wrong boxes are outlined. |
 | | **Read the Calendar** | Questions about a week of appointments, with time math and schedule clashes. At level 4: when to start getting ready, gaps between plans, the busiest day. |
@@ -42,6 +46,10 @@ See [PLAN.md](PLAN.md) for the roadmap.
 | | **Switch It Up** | Connect 1-2-3… or switch 1-A-2-B… Time and wrong taps logged. |
 | | **Clocks and Time** | Read an analog clock (to the minute at level 4), set one, and work out how long or what time it will be. |
 | | **Daily Planner** | Questions about a day of plans: start and end times, what's next, free time, clashes, running late. |
+| | **Tower Puzzle** (game) | Tower of London style: move 3 balls on pegs that hold 3, 2 and 1 to match a picture. Goal of 2–3, 4, 5–6 or 7–8 moves. Logs moves, restarts and the time spent planning before the first move. |
+| | **Stop and Go** (game) | Go/no-go: tap fast for most pictures, hold back for the stop picture. From level 3 the rule switches halfway. Logs taps held back, misses and reaction time. A "Slower pictures" box. |
+| | **Sort by the Rule** (game) | Card sorting by color, shape or number. Level 1 says the rule; from level 2 it's a secret; from level 3 it changes without warning. Logs rules found and times stuck on the old rule. |
+| | **Errand Route** (game) | A town map with 2–5 errands. Plan the order around rules like closing times, "groceries last" and "the bakery only takes cash". Shows arrival times, which rules broke, and the quickest plan. |
 | 💵 Money & Community | **Cash Course** | Everything below, unchanged. |
 | | **Checkbook** | Write a check amount in words, total a deposit slip (with cash back), balance a check register. Difficulty follows the Money price setting. |
 

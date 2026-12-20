@@ -24,7 +24,9 @@ export type Skill =
   // Added: workbook-style skills
   | 'mentalManip' | 'chunking' | 'nameFace' | 'describeNaming' | 'wordLinks' | 'categories' | 'readDo' | 'deduction'
   | 'clockTime' | 'planner' | 'checkWords' | 'deposit' | 'register'
-  | 'wrap' | 'wrapSteps';
+  | 'wrap' | 'wrapSteps'
+  // Games
+  | 'questioning' | 'codeBreaking' | 'patterns' | 'sudoku' | 'towerPlanning' | 'inhibition' | 'ruleSwitching' | 'routePlanning';
 
 const MODULE_LABELS: Record<string, string> = {
   quickChange: 'Quick Change',
@@ -107,6 +109,14 @@ export const SKILL_LABELS: Record<Skill, string> = {
   register: 'Check register',
   wrap: 'WRAP: recall',
   wrapSteps: 'WRAP: know the steps',
+  questioning: 'Asking yes/no questions',
+  codeBreaking: 'Code breaking (logic)',
+  patterns: 'Patterns',
+  sudoku: 'Sudoku (logic)',
+  towerPlanning: 'Planning ahead (tower)',
+  inhibition: 'Stopping a response (go/no-go)',
+  ruleSwitching: 'Switching rules (card sorting)',
+  routePlanning: 'Route planning',
 };
 
 export interface Trial {

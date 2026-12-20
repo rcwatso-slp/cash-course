@@ -32,6 +32,14 @@ import Deductions from '../modules/reasoning/Deductions';
 import Clocks from '../modules/executive/Clocks';
 import Planner from '../modules/executive/Planner';
 import Checkbook from '../modules/Checkbook';
+import GuessWho from '../modules/reasoning/GuessWho';
+import CodeBreaker from '../modules/reasoning/CodeBreaker';
+import WhatComesNext from '../modules/reasoning/WhatComesNext';
+import MiniSudoku from '../modules/reasoning/MiniSudoku';
+import TowerPuzzle from '../modules/executive/TowerPuzzle';
+import StopAndGo from '../modules/executive/StopAndGo';
+import SortByRule from '../modules/executive/SortByRule';
+import ErrandRoute from '../modules/executive/ErrandRoute';
 
 export const HUB_PAGES: Record<string, () => JSX.Element> = {
   'spaced-retrieval': SpacedRetrieval,
@@ -73,4 +81,12 @@ export const HUB_PAGES: Record<string, () => JSX.Element> = {
   clocks: Clocks,
   planner: Planner,
   checkbook: Checkbook,
+  'guess-who': GuessWho,
+  'code-breaker': CodeBreaker,
+  'what-comes-next': WhatComesNext,
+  'mini-sudoku': MiniSudoku,
+  tower: TowerPuzzle,
+  'stop-and-go': StopAndGo,
+  'sort-rule': SortByRule,
+  'errand-route': ErrandRoute,
 };

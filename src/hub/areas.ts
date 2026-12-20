@@ -70,6 +70,10 @@ export const TASKS: TaskDef[] = [
   { id: 'inference', area: 'reasoning', emoji: '🕵️', title: 'Read Between the Lines', desc: 'Figure out what is really going on.' },
   { id: 'deductions', area: 'reasoning', emoji: '🧠', title: 'Deductions', desc: 'Use the clues to figure out who has what.' },
   { id: 'whats-wrong', area: 'reasoning', emoji: '🤨', title: "What's Wrong Here?", desc: 'Find what does not make sense.' },
+  { id: 'guess-who', area: 'reasoning', emoji: '🕵️‍♀️', title: 'Guess Who', desc: 'Game: ask yes/no questions to find the secret picture.' },
+  { id: 'code-breaker', area: 'reasoning', emoji: '🔐', title: 'Code Breaker', desc: 'Game: crack the secret fruit code using the clues.' },
+  { id: 'what-comes-next', area: 'reasoning', emoji: '➡️', title: 'What Comes Next?', desc: 'Game: find the pattern and pick what comes next.' },
+  { id: 'mini-sudoku', area: 'reasoning', emoji: '🔢', title: 'Mini Sudoku', desc: 'Game: each row, column and box gets each one once.' },
   // Thinking & Planning
   { id: 'put-in-order', area: 'executive', emoji: '🔢', title: 'Put It in Order', desc: 'Put the steps of an everyday task in order.' },
   { id: 'pill-organizer', area: 'executive', emoji: '💊', title: 'Pill Organizer', desc: 'Read the labels and fill the weekly pill box.' },
@@ -78,6 +82,10 @@ export const TASKS: TaskDef[] = [
   { id: 'switch-it-up', area: 'executive', emoji: '🔀', title: 'Switch It Up', desc: 'Tap in order: 1, 2, 3 … or 1, A, 2, B …' },
   { id: 'clocks', area: 'executive', emoji: '🕒', title: 'Clocks and Time', desc: 'Read a clock, set a clock, and figure out how long.' },
   { id: 'planner', area: 'executive', emoji: '🗓️', title: 'Daily Planner', desc: 'Read a day’s plans. Find free time and spot conflicts.' },
+  { id: 'tower', area: 'executive', emoji: '🗼', title: 'Tower Puzzle', desc: 'Game: move the balls to match the picture in as few moves as you can.' },
+  { id: 'stop-and-go', area: 'executive', emoji: '🚦', title: 'Stop and Go', desc: 'Game: tap fast, but hold back for the stop picture.' },
+  { id: 'sort-rule', area: 'executive', emoji: '🃏', title: 'Sort by the Rule', desc: 'Game: sort cards by a secret rule that changes.' },
+  { id: 'errand-route', area: 'executive', emoji: '🗺️', title: 'Errand Route', desc: 'Game: plan your errands around town before places close.' },
   // Money & Community (listed on the Cash Course page)
   { id: 'checkbook', area: 'money', emoji: '🧾', title: 'Checkbook', desc: 'Write checks, fill in deposit slips, balance a register.' },
 ];

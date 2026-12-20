@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Question } from '../../components/Question';
 import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { makeOptions } from '../../hub/helps';
@@ -44,6 +45,65 @@ function makeItem(level: Level) {
   })()) };
 }
 
+type Mark = '' | 'no' | 'yes';
+const NEXT: Record<Mark, Mark> = { '': 'no', no: 'yes', yes: '' };
+const SHOW: Record<Mark, string> = { '': '', no: '✗', yes: '✓' };
+/** Long names in the column headings: "Wed" for Wednesday. */
+const shortName = (t: string) => (/day$/.test(t) ? t.slice(0, 3) : t);
+
+/** The patient's own grid: tap a box once for ✗ (no), twice for ✓ (yes), three times to clear it. */
+function MarkGrid({ people, things }: { people: string[]; things: string[] }) {
+  const [marks, setMarks] = useState<Record<string, Mark>>({});
+  const at = (p: number, t: number) => marks[`${p}-${t}`] ?? '';
+  const any = Object.values(marks).some(Boolean);
+  return (
+    <div className="mark-grid-wrap">
+      <p className="mark-grid-how">
+        <b>Your grid:</b> tap a box once for ✗ (no), twice for ✓ (yes), and again to clear it.
+      </p>
+      <table className="mark-grid">
+        <thead>
+          <tr>
+            <th />
+            {things.map((t) => (
+              <th key={t} scope="col">
+                {shortName(t)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {people.map((p, pi) => (
+            <tr key={p}>
+              <th scope="row">{p}</th>
+              {things.map((t, ti) => {
+                const m = at(pi, ti);
+                return (
+                  <td key={t}>
+                    <button
+                      type="button"
+                      className={`mark-cell ${m}`}
+                      aria-label={`${p}, ${t}: ${m === 'yes' ? 'yes' : m === 'no' ? 'no' : 'not marked'}`}
+                      onClick={() => setMarks((all) => ({ ...all, [`${pi}-${ti}`]: NEXT[all[`${pi}-${ti}`] ?? ''] }))}
+                    >
+                      {SHOW[m]}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {any && (
+        <button type="button" className="button small-btn" onClick={() => setMarks({})}>
+          Clear my grid
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** A small yes/no grid filled in from the clues, used as the second help level. */
 function ClueGrid({ people, things, clues }: { people: string[]; things: string[]; clues: Clue[] }) {
   const mark = (p: number, t: number) => {
@@ -59,7 +119,7 @@ function ClueGrid({ people, things, clues }: { people: string[]; things: string[
         <tr>
           <th />
           {things.map((t) => (
-            <th key={t}>{t}</th>
+            <th key={t}>{shortName(t)}</th>
           ))}
         </tr>
       </thead>
@@ -85,7 +145,7 @@ export default function Deductions() {
   const setup = `${andList(people)} each have a different ${theme.noun}: ${orList(things)}.`;
 
   return (
-    <TaskPage id="deductions" intro="Read every clue. Cross out who it can’t be. The one left is the answer.">
+    <TaskPage id="deductions" intro="Read every clue. Mark the grid: ✗ for no, ✓ for yes. The one left is the answer.">
       <SetFrame set={set} noun="puzzles">
         <Question
           key={set.n}
@@ -103,6 +163,7 @@ export default function Deductions() {
                 ))}
               </ul>
               <p className="q-text big-q">{question}</p>
+              <MarkGrid people={people} things={things} />
             </div>
           }
           say={`${setup} ${clues.join(' ')} ${question}`}

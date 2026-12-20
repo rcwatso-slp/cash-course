@@ -141,7 +141,7 @@ export function AreaSettings() {
       {has('reasoning') && (
         <section>
           <h3>🧩 Reasoning</h3>
-          <Field label="Level" hint="Everyday facts → abstract ideas → judgment calls where more than one answer sounds good.">
+          <Field label="Level" hint="Everyday facts → abstract ideas → judgment calls where more than one answer sounds good. Games: Guess Who 6 → 16 pictures (you cross out from level 3), Code Breaker 3 → 4 fruits (exact marks → counts only, then repeats), patterns repeat → skip → double, Sudoku 4×4 → 6×6.">
             <Select<Level> label="Reasoning level" value={s.reasoningLevel} options={LEVELS(['concrete, everyday', 'two-step', 'abstract', 'hardest: subtle clues, 5-person puzzles'])} onChange={set('reasoningLevel')} />
           </Field>
         </section>
@@ -150,7 +150,7 @@ export function AreaSettings() {
       {has('executive') && (
         <section>
           <h3>📋 Thinking & Planning</h3>
-          <Field label="Level" hint="Steps 3–4 → 4–5 → 5–7 → 8–9. Pill box 1 → 2 → 3 → 4 medicines. Clocks to the half hour → quarter → 5 minutes → 1 minute. Bigger scanning pages, longer trails and fuller calendars.">
+          <Field label="Level" hint="Steps 3–4 → 4–5 → 5–7 → 8–9. Pill box 1 → 2 → 3 → 4 medicines. Clocks to the half hour → quarter → 5 minutes → 1 minute. Bigger scanning pages, longer trails and fuller calendars. Games: Tower 2–3 → 7–8 moves; Stop and Go gets faster and the rule switches from level 3; Sort by the Rule hides the rule from level 2 and the change from level 3; Errand Route 2 → 5 stops with more rules.">
             <Select<Level> label="Thinking level" value={s.executiveLevel} options={LEVELS(['fewer steps', 'more steps', 'many steps', 'hardest: most steps'])} onChange={set('executiveLevel')} />
           </Field>
         </section>
