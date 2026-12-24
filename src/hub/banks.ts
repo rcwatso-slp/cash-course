@@ -1,5 +1,6 @@
 // Every task that draws from a fixed list of questions, with the list the patient gets at their
 // current level. Used by the clinician's Question bank view. Keep in step with the tasks.
+import { CROSSWORD_WORDS } from '../data/hub/crosswords';
 import { FLUENCY_CATEGORIES, SENTENCES, YES_NO } from '../data/hub/language';
 import { PICTURES, picturesUpTo } from '../data/hub/pictures';
 import { ANALOGIES, INFERENCE, ODD_ONE_OUT, SAFETY, WHATS_WRONG, type ReasonItem } from '../data/hub/reasoning';
@@ -9,6 +10,7 @@ import { STORIES } from '../data/hub/stories';
 import { WRAP_ITEMS, WRAP_STEPS_QUIZ } from '../data/hub/wrap';
 import { CATEGORY_ITEMS, RIDDLES, WORD_LINKS } from '../data/hub/wordfinding';
 import { strategyById, SWALLOW_SCENARIOS } from '../data/hub/swallow';
+import { wordsFor } from '../lib/crossword';
 import type { Settings } from '../lib/settings';
 import type { AreaId } from './types';
 
@@ -60,6 +62,7 @@ export function banksFor(s: Settings): Bank[] {
     reason('safety', SAFETY, s),
     reason('inference', INFERENCE, s),
     reason('whats-wrong', WHATS_WRONG, s),
+    { task: 'crossword', area: 'reasoning', current: wordsFor(s.reasoningLevel), all: CROSSWORD_WORDS },
     { task: 'put-in-order', area: 'executive', current: sequencesFor(s.executiveLevel), all: SEQUENCES },
   ];
 }

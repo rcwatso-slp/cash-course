@@ -36,6 +36,7 @@ import GuessWho from '../modules/reasoning/GuessWho';
 import CodeBreaker from '../modules/reasoning/CodeBreaker';
 import WhatComesNext from '../modules/reasoning/WhatComesNext';
 import MiniSudoku from '../modules/reasoning/MiniSudoku';
+import Crossword from '../modules/reasoning/Crossword';
 import TowerPuzzle from '../modules/executive/TowerPuzzle';
 import StopAndGo from '../modules/executive/StopAndGo';
 import SortByRule from '../modules/executive/SortByRule';
@@ -85,6 +86,7 @@ export const HUB_PAGES: Record<string, () => JSX.Element> = {
   'code-breaker': CodeBreaker,
   'what-comes-next': WhatComesNext,
   'mini-sudoku': MiniSudoku,
+  crossword: Crossword,
   tower: TowerPuzzle,
   'stop-and-go': StopAndGo,
   'sort-rule': SortByRule,

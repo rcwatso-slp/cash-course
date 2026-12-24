@@ -74,6 +74,7 @@ export const TASKS: TaskDef[] = [
   { id: 'code-breaker', area: 'reasoning', emoji: '🔐', title: 'Code Breaker', desc: 'Game: crack the secret fruit code using the clues.' },
   { id: 'what-comes-next', area: 'reasoning', emoji: '➡️', title: 'What Comes Next?', desc: 'Game: find the pattern and pick what comes next.' },
   { id: 'mini-sudoku', area: 'reasoning', emoji: '🔢', title: 'Mini Sudoku', desc: 'Game: each row, column and box gets each one once.' },
+  { id: 'crossword', area: 'reasoning', emoji: '✏️', title: 'Crossword', desc: 'Game: use the clues to fill in the words. Pick a theme.' },
   // Thinking & Planning
   { id: 'put-in-order', area: 'executive', emoji: '🔢', title: 'Put It in Order', desc: 'Put the steps of an everyday task in order.' },
   { id: 'pill-organizer', area: 'executive', emoji: '💊', title: 'Pill Organizer', desc: 'Read the labels and fill the weekly pill box.' },

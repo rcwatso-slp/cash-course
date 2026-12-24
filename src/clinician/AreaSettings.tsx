@@ -141,7 +141,7 @@ export function AreaSettings() {
       {has('reasoning') && (
         <section>
           <h3>🧩 Reasoning</h3>
-          <Field label="Level" hint="Everyday facts → abstract ideas → judgment calls where more than one answer sounds good. Games: Guess Who 6 → 16 pictures (you cross out from level 3), Code Breaker 3 → 4 fruits (exact marks → counts only, then repeats), patterns repeat → skip → double, Sudoku 4×4 → 6×6.">
+          <Field label="Level" hint="Everyday facts → abstract ideas → judgment calls where more than one answer sounds good. Games: Guess Who 6 → 16 pictures (you cross out from level 3), Code Breaker 3 → 4 fruits (exact marks → counts only, then repeats), patterns repeat → skip → double, Sudoku 4×4 → 6×6, Crossword 4 words with a theme and word list → 10 mixed words with harder clues.">
             <Select<Level> label="Reasoning level" value={s.reasoningLevel} options={LEVELS(['concrete, everyday', 'two-step', 'abstract', 'hardest: subtle clues, 5-person puzzles'])} onChange={set('reasoningLevel')} />
           </Field>
         </section>

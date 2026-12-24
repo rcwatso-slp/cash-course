@@ -26,7 +26,7 @@ export type Skill =
   | 'clockTime' | 'planner' | 'checkWords' | 'deposit' | 'register'
   | 'wrap' | 'wrapSteps'
   // Games
-  | 'questioning' | 'codeBreaking' | 'patterns' | 'sudoku' | 'towerPlanning' | 'inhibition' | 'ruleSwitching' | 'routePlanning';
+  | 'questioning' | 'codeBreaking' | 'patterns' | 'sudoku' | 'towerPlanning' | 'inhibition' | 'ruleSwitching' | 'routePlanning' | 'crossword';
 
 const MODULE_LABELS: Record<string, string> = {
   quickChange: 'Quick Change',
@@ -113,6 +113,7 @@ export const SKILL_LABELS: Record<Skill, string> = {
   codeBreaking: 'Code breaking (logic)',
   patterns: 'Patterns',
   sudoku: 'Sudoku (logic)',
+  crossword: 'Crosswords (word from a clue)',
   towerPlanning: 'Planning ahead (tower)',
   inhibition: 'Stopping a response (go/no-go)',
   ruleSwitching: 'Switching rules (card sorting)',

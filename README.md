@@ -39,6 +39,7 @@ See [PLAN.md](PLAN.md) for the roadmap.
 | | **Code Breaker** (game) | Crack a secret code of 3–4 fruits, like Mastermind. Levels 1–2 mark each spot (✓ / ↔ / ✗); levels 3–4 only give counts, and level 4 can repeat a fruit. Hint shows one fruit. |
 | | **What Comes Next?** (game) | Patterns: repeating pictures, counting by 2s, days and months, clock times, letters, then growing jumps, doubling and two patterns taking turns. |
 | | **Mini Sudoku** (game) | 4×4 with fruit pictures (4, 7 or 10 blanks), then 6×6 with numbers at level 4. Check shows wrong boxes in red. |
+| | **Crossword** (game) | 12 themes, 244 words, each with an easy and a harder clue. Level 1: 4 words, first letters and a word list. Level 2: 6 words with first letters. Level 3: 8 words with harder clues. Level 4: 10 mixed words with no theme. New words come first for each patient. |
 | 📋 Thinking & Planning | **Put It in Order** | Steps of everyday tasks (3–9). Right steps stay; the rest go back. |
 | | **Pill Organizer** | Read 1–4 labels ("twice a day", "Mon/Wed/Fri", "bedtime") and fill a weekly pill box. Wrong boxes are outlined. |
 | | **Read the Calendar** | Questions about a week of appointments, with time math and schedule clashes. At level 4: when to start getting ready, gaps between plans, the busiest day. |
