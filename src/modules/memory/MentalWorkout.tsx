@@ -5,7 +5,7 @@ import { SetFrame, TaskPage, useSet } from '../../hub/Drill';
 import { shuffle } from '../../lib/random';
 import { useSettings } from '../../lib/settings';
 import { speak } from '../../lib/speech';
-import { makeWorkout, type WorkoutItem, type WorkoutMode } from '../../lib/workout';
+import { makeWorkout, usedUp, type WorkoutItem, type WorkoutMode } from '../../lib/workout';
 
 const MODES: { id: WorkoutMode; label: string; ask: string }[] = [
   { id: 'backward', label: 'Backward', ask: 'Say the words backward. Start with the last one.' },
@@ -41,6 +41,8 @@ export default function MentalWorkout() {
   }, [mode, item.mode]);
 
   const pool = shuffleOnce(item);
+  const used = usedUp(pool, taps);
+  const half = item.answer.slice(0, Math.ceil(item.answer.length / 2)).join(' ');
   const spoken = settings.responseMode === 'spoken';
 
   return (
@@ -82,14 +84,30 @@ export default function MentalWorkout() {
             module="mental-workout"
             skill="mentalManip"
             level={`${info.label}, ${item.shown.length} words`}
-            prompt={<p className="q-text">{info.ask}</p>}
+            prompt={
+              <>
+                <p className="q-text">{info.ask}</p>
+                {/* When the patient taps the answer, the word buttons below show the words. */}
+                {!hides && spoken && (
+                  <ul className="word-cards">
+                    {item.shown.map((w, i) => (
+                      <li key={i}>
+                        <span>{w}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            }
             say={hides ? info.ask : `${info.ask} The words are: ${item.shown.join(', ')}.`}
             logText={`${info.label}: ${item.shown.join(', ')}`}
             answerLabel={item.mode === 'unscramble' ? item.answer.join(' ') : item.answer.join(', ')}
-            helpNames={['First word', 'See them again', 'Answer']}
+            helpNames={['First word', hides ? 'See them again' : 'First half', 'Answer']}
             helps={[
               { content: <p>Start with <b>{item.answer[0]}</b>.</p>, say: `Start with ${item.answer[0]}.` },
-              { content: <p>The words were: {item.shown.join(', ')}.</p>, say: `The words were: ${item.shown.join(', ')}.` },
+              hides
+                ? { content: <p>The words were: {item.shown.join(', ')}.</p>, say: `The words were: ${item.shown.join(', ')}.` }
+                : { content: <p>It starts: <b>{half}</b> …</p>, say: `It starts: ${half}.` },
               { content: <p><b>{item.answer.join(' → ')}</b></p>, say: `The answer is: ${item.answer.join(', ')}.` },
             ]}
             {...(spoken
@@ -111,8 +129,8 @@ export default function MentalWorkout() {
                       {!solved && (
                         <>
                           <div className="choice-grid">
-                            {pool.map((w) => (
-                              <button key={w} className="choice-btn" disabled={taps.includes(w)} onClick={() => setTaps([...taps, w])}>
+                            {pool.map((w, i) => (
+                              <button key={i} className="choice-btn" disabled={used[i]} onClick={() => setTaps([...taps, w])}>
                                 {item.emojis?.[w] && <span className="choice-picture">{item.emojis[w]}</span>}
                                 <span className="choice-label">{w}</span>
                               </button>

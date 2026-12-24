@@ -46,6 +46,17 @@ export function makeWorkout(mode: WorkoutMode, level: Level): WorkoutItem {
   return { mode, shown: words, answer: mode === 'backward' ? [...words].reverse() : [...words].sort() };
 }
 
+/** Which word buttons are used up. A word that is in the sentence twice ("the") can be tapped twice. */
+export function usedUp(pool: string[], taps: string[]): boolean[] {
+  const left = [...taps];
+  return pool.map((w) => {
+    const i = left.indexOf(w);
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+}
+
 // ---------- Chunk It ----------
 
 /** Breaks are positions between digits: a break at i splits after digit i-1. */

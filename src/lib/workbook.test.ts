@@ -1,7 +1,7 @@
 import type { Level } from '../hub/types';
 import { describe, expect, it } from 'vitest';
 import { checkWords, numberWords } from './checkbook';
-import { chunksOf, goodChunks, makePuzzle, makeWorkout, possibleOwners, suggestedBreaks } from './workout';
+import { chunksOf, goodChunks, makePuzzle, makeWorkout, usedUp, possibleOwners, suggestedBreaks } from './workout';
 import { clockText, durationText } from '../modules/executive/Clocks';
 import { freeStarts, makeDay, time12 } from '../modules/executive/Planner';
 import { makeReadDo } from '../modules/language/ReadAndDo';
@@ -37,6 +37,23 @@ describe('mental workout', () => {
       expect(SCRAMBLE_SENTENCES[level]).toContain(un.answer.join(' '));
       expect(un.shown.join(' ')).not.toBe(un.answer.join(' '));
     }
+  });
+});
+
+describe('tapping the words in order', () => {
+  it('lets every sentence be finished, even with the same word twice', () => {
+    for (const sentence of Object.values(SCRAMBLE_SENTENCES).flat()) {
+      const words = sentence.split(' ');
+      const pool = [...words].sort();
+      const taps: string[] = [];
+      for (const w of words) {
+        const used = usedUp(pool, taps);
+        expect(pool.some((x, i) => x === w && !used[i]), `${sentence}: ${w}`).toBe(true);
+        taps.push(w);
+      }
+      expect(usedUp(pool, taps).every(Boolean)).toBe(true);
+    }
+    expect(usedUp(['the', 'bus', 'the'], ['the'])).toEqual([true, false, false]);
   });
 });
 
